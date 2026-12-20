@@ -29,6 +29,14 @@ button{font:inherit;font-weight:600;color:var(--ink);background:var(--cream);bor
 button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.55);}
 button:disabled{opacity:.45;cursor:default;}
 button:focus-visible{outline:3px solid var(--sky);outline-offset:2px;}
+.mid{min-height:40px;font-size:16px}
+.warn{color:#a3260f}
+.setrow .big{font-size:16px;line-height:1.05;padding:0 8px}
+.setmsg{background:#e6fff3;border:2px solid var(--ink);border-radius:10px;padding:5px 9px;margin-bottom:8px;font-weight:600;font-size:14px;animation:itemIn .4s cubic-bezier(.3,1.5,.5,1) backwards}
+.savebox{display:block;width:100%;box-sizing:border-box;font:500 12px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px;padding:6px;resize:none;margin-bottom:10px;user-select:text;-webkit-user-select:text;word-break:break-all}
+.seterr{color:#c0282b;font-weight:600;font-size:14px;margin:-4px 0 8px}
+.card .dang{background:var(--tomato);color:#fff}
+
 .setgroup{background:#fffaf0;border:2px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 rgba(0,0,0,.5);padding:2px 10px 8px}
 .setgroup .toggle{border:0;box-shadow:none;background:transparent;padding:4px 0;width:100%}
 .setgroup .toggle:active:not(:disabled){transform:none;box-shadow:none}
@@ -588,11 +596,15 @@ document.addEventListener('visibilitychange',function(){if(!AC)return;try{if(doc
 
 /* ---------- settings menu ---------- */
 function settingsHtml(){
+  if(ui.confirm)return confirmHtml();
   function row(act,label,on,ico){return '<button class="toggle" data-act="'+act+'" aria-pressed="'+(on?'true':'false')+'"><span class="ti">'+ico+'</span><span class="tn">'+label+'</span><span class="sw"><i></i></span></button>';}
   function vol(which,v,label){var n=Math.round(v*100);return '<div class="vol"><input type="range" min="0" max="100" step="1" value="'+n+'" data-vol="'+which+'" style="--p:'+n+'%" aria-label="'+label+' volume"><span class="pct">'+n+'%</span></div>';}
   var note='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none" stroke="#2b1a10" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="7" cy="18" r="2.6" fill="#ff5ea8" stroke="#2b1a10" stroke-width="1.6"/><circle cx="17" cy="16" r="2.6" fill="#ff5ea8" stroke="#2b1a10" stroke-width="1.6"/></svg>';
   var trk=TRACKS.map(function(T,i){return '<button class="trk'+(i===music.track?' on':'')+'" data-act="track:'+i+'" aria-pressed="'+(i===music.track?'true':'false')+'"><b>'+T.name+'</b><small>'+T.tag+'</small></button>';}).join('');
-  return '<h2>Settings</h2><div class="setlist"><div class="setgroup">'+row('tmusic','Music',music.on,note)+vol('music',music.vol,'Music')+'</div><div class="setgroup">'+row('tsfx','Sound effects',soundOn,ICON_SND)+vol('sfx',sfxVol,'Sound effects')+'</div></div><div class="setlabel">Soundtrack</div><div class="tracks">'+trk+'</div><button class="big alt" style="width:100%" data-act="setback">Back</button>';
+  var inGame=!ui.setFrom,msg=ui.setMsg?'<div class="setmsg">'+ui.setMsg+'</div>':'';ui.setMsg=null;
+  var data='<div class="setlabel">Save data</div><div class="row setrow"><button class="big alt" data-act="export">Copy save</button><button class="big alt" data-act="import">Paste save</button></div><button class="big alt mid warn" style="width:100%;margin-top:6px" data-act="reset">Reset progress</button>';
+  var bottom=inGame?'<div class="row setrow" style="margin-top:12px"><button class="big alt" data-act="restart">Restart run</button><button class="big" data-act="resume">Resume game</button></div>':'<button class="big alt" style="width:100%;margin-top:12px" data-act="setback">Back</button>';
+  return '<h2>Settings</h2>'+msg+'<div class="setlist"><div class="setgroup">'+row('tmusic','Music',music.on,note)+vol('music',music.vol,'Music')+'</div><div class="setgroup">'+row('tsfx','Sound effects',soundOn,ICON_SND)+vol('sfx',sfxVol,'Sound effects')+'</div></div><div class="setlabel">Soundtrack</div><div class="tracks">'+trk+'</div>'+data+bottom;
 }
 document.addEventListener('input',function(e){
   var el=e.target,w=el&&el.getAttribute&&el.getAttribute('data-vol');if(!w)return;
@@ -602,8 +614,66 @@ document.addEventListener('input',function(e){
   saveAudio();
 });
 document.addEventListener('change',function(e){var el=e.target;if(el&&el.getAttribute&&el.getAttribute('data-vol')==='sfx'){audioUnlock();sfx.place();}});
+function confirmHtml(){
+  var c=ui.confirm;
+  if(c==='restart')return '<h2>Restart run?</h2><p>This run is lost, but your bottle caps, perks and best round are safe. It restarts on '+DIFF.name+'.</p><div class="row setrow"><button class="big alt" data-act="confno">Keep playing</button><button class="big dang" data-act="restartyes">Restart</button></div>';
+  if(c==='reset1')return '<h2>Reset progress?</h2><p>This wipes your bottle caps, every Snack Shop perk and your best round.</p><div class="row setrow"><button class="big alt" data-act="confno">Cancel</button><button class="big dang" data-act="reset2">Continue</button></div>';
+  if(c==='reset2')return '<h2>Really erase it all?</h2><p>This cannot be undone. Copy a save first if you might want it back.</p><div class="row setrow"><button class="big alt" data-act="confno">Keep my progress</button><button class="big dang" data-act="resetyes">Erase everything</button></div>';
+  if(c==='export')return '<h2>Your save</h2><p id="saveMsg">Copying...</p><textarea id="saveBox" class="savebox" readonly rows="4">'+ui.saveCode+'</textarea><div class="row setrow"><button class="big alt" data-act="exportcopy">Copy again</button><button class="big" data-act="confno">Done</button></div>';
+  return '<h2>Paste save</h2><p>Paste a save code below. It replaces your current bottle caps, perks and best round.</p><textarea id="saveBox" class="savebox" rows="4" placeholder="FIZZ1:..." spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><p id="saveErr" class="seterr"></p><div class="row setrow"><button class="big alt" data-act="confno">Cancel</button><button class="big" data-act="importyes">Import</button></div>';
+}
+function makeSave(){
+  var o={v:1,caps:coins,perks:Object.keys(owned).filter(function(k){return owned[k];}),best:bestRound};
+  return 'FIZZ1:'+btoa(JSON.stringify(o));
+}
+function readSave(txt){
+  txt=String(txt||'').replace(/\s+/g,'');
+  if(txt.indexOf('FIZZ1:')!==0)return null;
+  var o;
+  try{o=JSON.parse(atob(txt.slice(6)));}catch(e){return null;}
+  if(!o||o.v!==1||typeof o.caps!=='number'||!(o.caps>=0)||o.caps>1e9||!Array.isArray(o.perks))return null;
+  var ids=PERKS.map(function(x){return x.id;}),pk={};
+  o.perks.forEach(function(k){if(ids.indexOf(k)>=0)pk[k]=1;});
+  return {caps:Math.floor(o.caps),perks:pk,best:Math.max(0,Math.min(9999,Math.floor(+o.best||0)))};
+}
+function copyText(txt,cb){
+  function fb(){var ta=$('saveBox');try{ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);cb(!!document.execCommand('copy'));}catch(e){cb(false);}}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){cb(true);},fb);else fb();
+}
+function settingsAct(a){
+  if(ui.modal!=='settings')return false;
+  var re=function(){showOverlay('settings');};
+  if(a==='resume'){G.paused=false;closeSettings();return true;}
+  if(a==='restart'){ui.confirm='restart';re();return true;}
+  if(a==='restartyes'){
+    var d=G.diff;ui.confirm=null;ui.setMsg=null;ui.setFrom=null;ui.saveCode=null;
+    $('btnGear').classList.remove('on');newGame(d);hideOverlay();return true;
+  }
+  if(a==='confno'){ui.confirm=null;re();return true;}
+  if(a==='reset'){ui.confirm='reset1';re();return true;}
+  if(a==='reset2'){ui.confirm='reset2';re();return true;}
+  if(a==='resetyes'){
+    coins=0;owned={};bestRound=0;
+    try{['fizz-caps','fizz-perks','fizz-best'].forEach(function(k){localStorage.removeItem(k);});}catch(e){}
+    ui.confirm=null;ui.setMsg='All progress erased.';re();return true;
+  }
+  if(a==='export'||a==='exportcopy'){
+    if(a==='export'){ui.confirm='export';ui.saveCode=makeSave();re();}
+    copyText(ui.saveCode,function(ok){var m=$('saveMsg');if(m)m.textContent=ok?'Copied to your clipboard! Keep it somewhere safe.':"Couldn't copy automatically. Tap the code below and copy it yourself.";});
+    return true;
+  }
+  if(a==='import'){ui.confirm='import';re();return true;}
+  if(a==='importyes'){
+    var box=$('saveBox'),r=readSave(box&&box.value);
+    if(!r){var er=$('saveErr');if(er)er.textContent="That doesn't look like a Fizz save code.";return true;}
+    coins=r.caps;owned=r.perks;bestRound=r.best;saveShop();
+    try{localStorage.setItem('fizz-best',String(bestRound));}catch(e){}
+    ui.confirm=null;ui.setMsg='Save imported: '+r.caps+' caps and '+Object.keys(r.perks).length+' perks.';re();return true;
+  }
+  return false;
+}
 function closeSettings(){
-  var f=ui.setFrom;ui.setFrom=null;
+  var f=ui.setFrom;ui.setFrom=null;ui.confirm=null;ui.setMsg=null;ui.saveCode=null;
   if(f){ui.modal=f;showOverlay(f);}else hideOverlay();
   $('btnGear').classList.remove('on');
 }
@@ -1421,9 +1491,10 @@ function act(a){
   if(a.indexOf('diff:')===0){if(ui.modal==='diff'){newGame(a.slice(5));hideOverlay();}return;}
   if(a==='settings'){
     if(ui.modal==='settings'){closeSettings();return;}
-    ui.setFrom=ui.modal;ui.modal='settings';showOverlay('settings');$('btnGear').classList.add('on');ui.sig='';return;
+    ui.setFrom=ui.modal;ui.confirm=null;ui.modal='settings';showOverlay('settings');$('btnGear').classList.add('on');ui.sig='';return;
   }
   if(a==='setback'){closeSettings();return;}
+  if(settingsAct(a))return;
   if(a.indexOf('track:')===0){
     if(ui.modal!=='settings')return;
     var ti=+a.slice(6);if(!TRACKS[ti])return;
