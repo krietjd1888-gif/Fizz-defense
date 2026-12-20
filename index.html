@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="claude:search" content="Fizz Defense is a Bloons-style tower defense game. Place seven kinds of cans (six sodas plus a buff-giving burger) on a picnic table to pop marching bags of chips, earn money for every pop, and upgrade each can down one of two paths with two upgrades each. Thirty rounds of tougher, faster chip bags end with a super-sized boss bag. Cartoon soda-fountain look, playable with touch or mouse.">
+<meta name="claude:search" content="Fizz Defense is a Bloons-style tower defense game. Place eight kinds of cans (seven drinks, including a foamy root beer mug that knocks bags back, plus a buff-giving burger) on a picnic table to pop marching bags of chips, earn money for every pop, and upgrade each can down one of two paths with two upgrades each. Thirty rounds of tougher, faster chip bags end with a super-sized boss bag. Cartoon soda-fountain look, playable with touch or mouse.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Lilita+One&display=swap" rel="stylesheet">
@@ -57,6 +57,9 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px;}
 
 .gear{position:absolute;right:6px;top:6px;z-index:6;width:36px;height:36px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--cream)}
 .gear svg{width:22px;height:22px;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.zoombtn{position:absolute;right:6px;top:48px;width:36px;height:36px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--cream)}
+.zoombtn svg{width:21px;height:21px}
+.zoombtn.zoomed{background:var(--sun)}
 .gear:active svg,.gear.on svg{transform:rotate(60deg)}
 .setlist{display:flex;flex-direction:column;gap:9px;margin-bottom:10px}
 .toggle{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px 6px 10px;text-align:left;background:#fffaf0}
@@ -74,14 +77,23 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px;}
 .dbtn.easy{background:var(--mint)}
 .dbtn.medium{background:var(--sun)}
 .dbtn.hard{background:#ff8a7a}
+.dbtn.rush{background:#c9f26b}
+.dbtn.nightmare{background:#2a1238;color:#f3dcff;border-color:#000}
+.dbtn.nightmare small{color:#d9b8ee}
 .dbtn .stars{display:flex;gap:1px;flex:none;width:50px}
 .dbtn .dn{font-family:var(--display);font-size:22px;line-height:1}
+.dbtn.mbtn{align-items:center}
+.mbtn img{width:60px;height:80px;flex:none;border:2px solid var(--ink);border-radius:8px;background:#fff}
+.mbtn .stars{display:inline-flex;width:auto;margin-left:6px;vertical-align:middle}
 .dbtn small{display:block;font-size:12px;font-weight:500;line-height:1.2;opacity:.85;margin-top:3px}
 
 #ovcard{max-height:100%;overflow-y:auto}
 .cap{flex:none;display:block}
 .shophead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .shophead h2{margin:0;font-size:34px;-webkit-text-stroke:1px var(--ink);text-shadow:0 2px 0 var(--ink)}
+.shoptabs{display:flex;gap:6px;margin-bottom:6px}
+.shoptabs button{flex:1;min-height:36px;font-family:var(--display);font-weight:400;font-size:16px;padding:0 4px}
+.shoptabs button.on{background:var(--sun)}
 .capstat{display:flex;align-items:center;gap:5px;background:var(--cream2);border:2px solid var(--ink);border-radius:999px;padding:1px 11px 1px 4px;font-weight:600;font-size:18px;box-shadow:0 3px 0 rgba(0,0,0,.5)}
 .capstat .cap{animation:capWob 2.6s ease-in-out infinite}
 @keyframes capWob{0%,70%,100%{transform:rotate(0)}80%{transform:rotate(-18deg) scale(1.1)}90%{transform:rotate(14deg)}}
@@ -178,6 +190,7 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px;}
 <main id="stage">
   <canvas id="cv" aria-label="Game map"></canvas>
   <button class="gear" id="btnGear" data-act="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="#2b1a10" stroke-width="3.4" stroke-dasharray="3.377 3.377"/><circle cx="12" cy="12" r="6.8" fill="#ffb627" stroke="#2b1a10" stroke-width="1.6"/><circle cx="12" cy="12" r="2.4" fill="#fff3d6" stroke="#2b1a10" stroke-width="1.4"/></svg></button>
+  <button class="zoombtn" id="btnZoom" data-act="zoom" aria-label="Zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.2" fill="#fff3d6" stroke="#2b1a10" stroke-width="2"/><path d="M15 15l6 6" stroke="#2b1a10" stroke-width="3.2" stroke-linecap="round"/><path d="M7.2 10h5.6M10 7.2v5.6" stroke="#2b1a10" stroke-width="1.7" stroke-linecap="round"/></svg></button>
   <div id="toast" role="status"></div>
   <div id="overlay"><div class="card" id="ovcard"></div></div>
 </main>
@@ -188,6 +201,7 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px;}
 #bar .big{flex:1;min-width:0;}
 #bar .sm{width:46px;padding:0;display:grid;place-items:center;font-size:15px;}
 #bar .sm.on{background:var(--sun);}
+#bar .sm:disabled.on{opacity:1;}
 #bar svg{width:20px;height:20px;}
 #info{background:var(--cream);color:var(--ink);border:2px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 rgba(0,0,0,.55);padding:8px 10px;min-height:96px;display:flex;flex-direction:column;justify-content:center;gap:6px;}
 #info .ttl{font-family:var(--display);font-size:18px;line-height:1.05;}
@@ -205,11 +219,11 @@ button:focus-visible{outline:3px solid var(--sky);outline-offset:2px;}
 #info .acts .up{flex:2;background:var(--mint);}
 #info .acts .up small{display:block;font-size:11px;font-weight:500;opacity:.85;}
 #info .acts .no{flex:1;}
-#shop{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
-.tw{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3px 0 4px;min-height:76px;border-radius:12px;gap:0;}
-.tw img{width:40px;height:46px;pointer-events:none;}
-.tw .nm{font-size:12px;line-height:1.1;pointer-events:none;}
-.tw .pr{font-family:var(--display);font-size:14px;line-height:1.1;color:#a3260f;pointer-events:none;}
+#shop{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;}
+.tw{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3px 0 4px;min-height:70px;border-radius:12px;gap:0;}
+.tw img{width:34px;height:40px;pointer-events:none;}
+.tw .nm{font-size:11px;line-height:1.1;pointer-events:none;}
+.tw .pr{font-family:var(--display);font-size:13px;line-height:1.1;color:#a3260f;pointer-events:none;}
 .tw.dis{opacity:.5;}
 .tw.on{background:var(--sun);opacity:1;}
 #info .side{display:flex;flex-direction:column;gap:4px;flex:none;width:84px;}
@@ -240,10 +254,30 @@ var TAU=Math.PI*2, W=360, H=480, PATH_W=32, TOWER_R=12, STEP=1/60, WIN_ROUND=30,
 var $=function(id){return document.getElementById(id);};
 
 /* ---------- map: one cardboard trail snaking down the table ---------- */
-var WP=[[-30,60],[300,60],[300,150],[60,150],[60,240],[300,240],[300,330],[60,330],[60,420],[390,420]];
-var SEG=[], PLEN=0;
-for(var i=0;i<WP.length-1;i++){var a=WP[i],b=WP[i+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]);SEG.push({x1:a[0],y1:a[1],x2:b[0],y2:b[1],len:len,s:PLEN});PLEN+=len;}
-var OBST=[{x:210,y:105,r:15,k:'melon'},{x:100,y:195,r:15,k:'pizza'},{x:235,y:285,r:15,k:'cheese'},{x:125,y:375,r:15,k:'burger'}];
+var MAPS={
+  picnic:{id:'picnic',name:'Picnic Table',tag:'Easy',stars:1,bonus:1,
+    desc:'A cardboard trail snaking back and forth across a checkered blanket. Lots of room for cans.',
+    WP:[[-30,60],[300,60],[300,150],[60,150],[60,240],[300,240],[300,330],[60,330],[60,420],[390,420]],
+    OBST:[{x:210,y:105,r:15,k:'melon'},{x:100,y:195,r:15,k:'pizza'},{x:235,y:285,r:15,k:'cheese'},{x:125,y:375,r:15,k:'burger'}],
+    grid:1,bg:'#fff6e2',stripe:'rgba(214,40,57,.15)',dirt:'#d9a066',dash:'#f0cf9a',hat:[336,372]},
+  beach:{id:'beach',name:'Beach Boardwalk',tag:'Medium',stars:2,bonus:1.1,
+    desc:'A narrow boardwalk with tight lanes and fewer spots for cans.',
+    WP:[[-30,420],[70,420],[70,70],[170,70],[170,350],[260,350],[260,70],[330,70],[330,450],[390,450]],
+    OBST:[{x:120,y:200,r:15,k:'melon'},{x:215,y:230,r:15,k:'pizza'},{x:165,y:410,r:15,k:'cheese'},{x:30,y:230,r:15,k:'burger'}],
+    grid:0,bg:'#ffeab8',stripe:'rgba(76,201,240,.2)',dirt:'#c98b4e',dash:'#e3b27a',hat:[296,410]},
+  aisle:{id:'aisle',name:'Snack Aisle',tag:'Hard',stars:3,bonus:1.25,
+    desc:'A short conveyor trail through the grocery store. Tall shelves block your cans\' view, so only lobbed grape bombs, Frosty Blue and Burger work over them.',
+    WP:[[-30,50],[290,50],[290,190],[70,190],[70,330],[290,330],[290,440],[390,440]],
+    OBST:[{x:40,y:110,r:15,k:'melon'},{x:310,y:255,r:15,k:'pizza'},{x:60,y:420,r:15,k:'cheese'}],
+    BLOCK:[{x:90,y:103,w:110,h:34},{x:160,y:243,w:110,h:34},{x:120,y:390,w:70,h:40}],
+    grid:1,bg:'#e8eef5',stripe:'rgba(61,90,140,.12)',dirt:'#6b7280',dash:'#a3acba',hat:[336,395]}
+};
+var WP,SEG,PLEN,OBST,MAP;
+function setMap(id){
+  MAP=MAPS[id]||MAPS.picnic;WP=MAP.WP;OBST=MAP.OBST;SEG=[];PLEN=0;
+  for(var i=0;i<WP.length-1;i++){var a=WP[i],b=WP[i+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]);SEG.push({x1:a[0],y1:a[1],x2:b[0],y2:b[1],len:len,s:PLEN});PLEN+=len;}
+}
+setMap('picnic');
 var _p={x:0,y:0};
 function posAt(d,o){
   o=o||_p;
@@ -265,12 +299,13 @@ var BAGS={
   ranch: {name:'Cool Ranch', hp:14,   speed:76,  size:17, reward:7,   leak:2,  color:'#8fdcff',dark:'#2f8fc2',frostImmune:2,hotImmune:1},
   bbq:   {name:'BBQ Crunch',  hp:26,   speed:62,  size:19, reward:9,   leak:3,  color:'#a8452f',dark:'#6b231a'},
   kettle:{name:'Kettle Chip',hp:60,   speed:50,  size:22, reward:20,  leak:4,  color:'#4a2370',dark:'#2a1245',armor:70},
+  tortilla:{name:'Tortilla Healer',hp:5,speed:135,size:17,reward:8,leak:2,color:'#f2c14e',dark:'#b8861f',tri:1,heal:[.2,.1,34],dodge:.3},
   family:{name:'Family Size', hp:150,  speed:34,  size:28, reward:40,  leak:6,  color:'#37b36b',dark:'#1d7a45',kids:['mini',4],heavy:1},
   mega:  {name:'Party Mega',  hp:900,  speed:26,  size:38, reward:200, leak:20, color:'#8b5cf6',dark:'#5030b8',kids:['family',2],hat:1,heavy:1},
   boss:  {name:'Colossal Crunch',hp:3200,speed:18,size:58,reward:800,leak:99,color:'#38305f',dark:'#1b1830',kids:['family',5],crown:1,heavy:1,boss:1,spawn:['classic',2,8]}
 };
-function hpMult(r){return 1+0.065*(r-1);}
-function spdMult(r){return Math.min(1.5,1+0.012*(r-1));}
+function hpMult(r){return DIFF.nightmare?1+0.14*(r-1)+0.004*(r-1)*(r-1):1+0.065*(r-1);}
+function spdMult(r){return DIFF.nightmare?Math.min(1.9,1+0.016*(r-1)):Math.min(1.5,1+0.012*(r-1));}
 
 /* Each round: groups of [type, count, seconds between bags]; groups run one after another. */
 var ROUNDS=[
@@ -310,11 +345,14 @@ function roundGroups(r){
   if(r>=9&&r<=29&&r%2===1)g=g.concat([['kettle',Math.floor((r-5)/2),1]]);
   if(r>=6&&r<=28&&r%2===0)g=g.concat([['ranch',Math.floor(r/2)+3,.5]]);
   if(r>30)g=g.concat([['kettle',10+(r-30),1],['ranch',16+(r-30),.35]]);
+  /* Tortilla Healers start after the rest of the round, so they sprint through the pack and heal bags your cans have hurt. */
+  var hs=(DIFF.id==='easy'||DIFF.rush)?12:8;
+  if(r>=hs)g=g.concat([['tortilla',Math.min(12,2+Math.floor((r-hs)/3)),.7,undefined,'end']]);
   return g;
 }
 function roundGroups0(r){
   if(!DIFF.boss&&r===30)return [['mega',2,7],['family',8,1.6],['spicy',24,.3]];
-  if(DIFF.id==='hard'&&r>30&&r%5===0){
+  if((DIFF.id==='hard'||DIFF.nightmare)&&r>30&&r%5===0){
     var n=(r-30)/5;
     return [['boss',1,1],['family',8+4*n,1.2,6],['mega',1+2*n,5,10],['bbq',16+4*n,.4,20],['spicy',24+6*n,.25,28]];
   }
@@ -326,7 +364,7 @@ function roundGroups0(r){
 function roundBonus(r){return Math.round((80+r*5)*(has('tipjar')?1.2:1));}
 
 /* ---------- soda cans (towers): 3 tiers each = base + 2 upgrades ---------- */
-var TOWER_ORDER=['cola','orange','grape','lime','frosty','volt','burger'];
+var TOWER_ORDER=['cola','orange','grape','lime','frosty','volt','burger','root'];
 /* Each can: a base form plus two upgrade paths (A and B) of two upgrades each. You pick the path with the first upgrade. */
 var TOWER_DEFS={
   cola:{name:'Cola Can',short:'Cola',cost:100,target:'first',blurb:'Spits fizzy bubbles at the first bag in range.',
@@ -344,7 +382,7 @@ var TOWER_DEFS={
   grape:{name:'Grape Bomb',short:'Grape',cost:300,target:'first',blurb:'Lobs grape bombs that splash every bag nearby.',
     base:{name:'Grape Bomb',kind:'bomb',range:115,rate:.65,dmg:5,radius:36,speed:170,sc:1},
     paths:[[{name:'Big Grape',cost:350,kind:'bomb',range:120,rate:.75,dmg:8,radius:46,speed:175,sc:1.1,desc:'Bigger bombs: more damage, wider splash.'},
-      {name:'Grape Geyser',cost:900,kind:'bomb',range:135,rate:.95,dmg:16,radius:60,speed:190,slow:.5,slowDur:2.2,sc:1.2,desc:'Massive splash that also coats bags in sticky syrup to slow them.'}],
+      {name:'Grape Geyser',cost:900,kind:'bomb',range:135,rate:.95,dmg:16,radius:60,speed:190,slow:.5,slowDur:2.2,sc:1.2,desc:'Massive splash that also coats bags in sticky syrup to slow them.',descNS:'Massive splash with huge damage.'}],
      [{name:'Grape Cluster',cost:400,kind:'bomb',range:120,rate:.75,dmg:6,radius:38,speed:175,cluster:3,sc:1.1,desc:'Bombs burst into 3 mini blasts.'},
       {name:'Cluster Barrage',cost:950,kind:'bomb',range:135,rate:.9,dmg:11,radius:44,speed:190,cluster:6,sc:1.2,desc:'Huge bombs that scatter 6 mini blasts over the whole crowd.'}]]},
   lime:{name:'Lime Sniper',short:'Lime',cost:350,target:'strong',blurb:'Long-range zesty beams. Aims for the toughest bag.',
@@ -352,7 +390,7 @@ var TOWER_DEFS={
     paths:[[{name:'Zesty Scope',cost:400,kind:'beam',range:195,rate:.75,dmg:17,pierce:1,sc:1.1,desc:'Sharper scope: more range, double damage.'},
       {name:'Citrus Railgun',cost:1100,kind:'beam',range:225,rate:1,dmg:30,pierce:3,sc:1.2,desc:'Reaches across half the map. Beams slice through 3 bags in a line.'}],
      [{name:'Spotlight Lime',cost:350,kind:'beam',range:185,rate:1,dmg:9,pierce:1,mark:[1.25,3,0],sc:1.1,desc:'Marked bags take 25% more damage from every can.'},
-      {name:'Lime Lighthouse',cost:950,kind:'beam',range:215,rate:1.2,dmg:14,pierce:1,mark:[1.45,3.5,38],sc:1.15,desc:'Marks every bag near its target: 45% more damage from all cans.'}]]},
+      {name:'Lime Lighthouse',cost:950,kind:'beam',range:215,rate:1.2,dmg:14,pierce:1,mark:[1.45,3.5,-1],sc:1.15,desc:'Marks every bag in its whole range: 45% more damage from all cans.'}]]},
   frosty:{name:'Frosty Blue',short:'Frosty',cost:225,target:'first',blurb:'Chills bags in range so every other can gets more shots.',
     base:{name:'Frosty Blue',kind:'pulse',range:68,pulse:1.4,slow:.55,slowDur:1.7,dmg:0,sc:1},
     paths:[[{name:'Brain Freeze',cost:260,kind:'pulse',range:84,pulse:1.2,slow:.45,slowDur:1.7,dmg:1,sc:1.1,desc:'Colder pulses: more reach, stronger slow.'},
@@ -365,6 +403,12 @@ var TOWER_DEFS={
       {name:'Storm Surge',cost:800,kind:'arc',range:100,rate:1.9,dmg:7,chain:7,jump:62,sc:1.2,desc:'A raging storm. Bolts leap across 7 bags at once.'}],
      [{name:'Caffeine Rush',cost:250,kind:'arc',range:80,rate:1.2,dmg:3,chain:2,jump:46,buff:[1.2,72],sc:1.1,desc:'Nearby cans shoot 20% faster.'},
       {name:'Turbo Drive',cost:700,kind:'arc',range:90,rate:1.5,dmg:5,chain:3,jump:50,buff:[1.4,92],sc:1.2,desc:'Cans in its aura shoot 40% faster, and it still zaps.'}]]},
+  root:{name:'Root Beer',short:'Root',cost:225,target:'first',blurb:'Spits thick foam that pops bags and shoves them back down the path.',
+    base:{name:'Root Beer Mug',kind:'shot',range:82,rate:1.1,dmg:2,speed:230,pierce:3,pr:4.5,knock:16,sc:1},
+    paths:[[{name:'Barrel Aged',cost:280,kind:'shot',range:90,rate:1.25,dmg:4,speed:240,pierce:4,pr:5,knock:30,sc:1.1,desc:'Aged in oak: harder foam that shoves bags 30 back down the path.'},
+      {name:'Keg Blaster',cost:780,kind:'shot',range:108,rate:1.4,dmg:9,speed:280,pierce:6,pr:7,knock:55,sc:1.2,desc:'A whole keg of foam! Heavy damage, pierces 6 bags and blasts them way back (big bags get pushed less).'}],
+     [{name:'Root Beer Float',cost:300,kind:'shot',range:84,rate:1.1,dmg:2,speed:230,pierce:3,pr:4.5,knock:8,puddle:[22,0,.5,2,5,1.2],sc:1.1,desc:'Adds a scoop of ice cream. Foam leaves a sticky puddle that slows bags 50%.'},
+      {name:'Foam Party',cost:720,kind:'shot',range:92,rate:1.3,dmg:3,speed:240,pierce:3,pr:4.5,knock:10,count:3,fan:.24,puddle:[34,.7,.4,2.5,6,1.4],sc:1.15,desc:'Fires 3 foam globs and leaves huge puddles that slow bags 60% and stun them for 0.7s.'}]]},
   burger:{name:'Burger',short:'Burger',cost:250,target:'first',blurb:'Deals no damage, but buffs every can around it.',
     base:{name:'Burger',kind:'aura',range:62,bd:.15,bs:.10,br:0,sc:1},
     paths:[[{name:'Condiments',cost:200,kind:'aura',range:72,bd:.20,bs:.15,br:0,sc:1.1,desc:'Tomato, ketchup and mustard: cans nearby deal 20% more damage and shoot 15% faster. Bigger reach.'},
@@ -374,17 +418,38 @@ var TOWER_DEFS={
 };
 var CANC={
   cola:{c:'#d62839',d:'#8f1020'}, orange:{c:'#ff8c1a',d:'#b85a00'}, grape:{c:'#8e44ad',d:'#58267a'},
-  lime:{c:'#6fbf3a',d:'#3f7d1b'}, frosty:{c:'#38b6ee',d:'#17709e'}, volt:{c:'#f5c400',d:'#a37f00'}, burger:{c:'#e8a24a',d:'#8a5a1e'}
+  lime:{c:'#6fbf3a',d:'#3f7d1b'}, frosty:{c:'#38b6ee',d:'#17709e'}, volt:{c:'#f5c400',d:'#a37f00'}, burger:{c:'#e8a24a',d:'#8a5a1e'}, root:{c:'#7a3b1d',d:'#4a2410'}
 };
 var TARGETS=['first','strong','last','close'];
 var TL={first:'First',strong:'Strongest',last:'Last',close:'Closest'};
 /* form: 0 base, 1-2 path A upgrades, 3-4 path B upgrades */
 function stageAt(type,form){var d=TOWER_DEFS[type];return form===0?d.base:d.paths[form<3?0:1][(form-1)%2];}
 function formOf(t){return t.tier===0?0:t.path*2+t.tier;}
-function stOf(t){return stageAt(t.type,formOf(t));}
+function stOf(t){return t.fst||stageAt(t.type,formOf(t));}
+var FUSE_MAX=2;
+var FUSIONS={
+  cola:{name:'Soda Fusion',kind:'shot',range:150,rate:2.2,dmg:8,speed:440,pierce:5,pr:6,big:1,count:3,fan:.14,sc:1.2,desc:'Fires 3 giant corks at once, each piercing 5 bags.'},
+  frosty:{name:'Frosty Fusion',kind:'pulse',range:122,pulse:1.1,slow:.3,slowDur:2,freeze:1.1,dmg:7,sc:1.2,desc:'A huge blizzard that freezes and damages every bag in range.'}
+};
+function fusedCount(type){var n=0;for(var i=0;i<G.towers.length;i++)if(G.towers[i].fst&&G.towers[i].type===type)n++;return n;}
+function fuseTwin(t){
+  if(!has('fusion')||!FUSIONS[t.type]||t.tier!==2||t.fst)return null;
+  var best=null,bd=1e9;
+  for(var i=0;i<G.towers.length;i++){var o=G.towers[i];if(o===t||o.type!==t.type||o.tier!==2||o.fst)continue;var d=Math.hypot(o.x-t.x,o.y-t.y);if(d<bd){bd=d;best=o;}}
+  return best;
+}
+function fuseTower(t){
+  var tw=fuseTwin(t);if(!tw||fusedCount(t.type)>=FUSE_MAX)return false;
+  t.spent+=tw.spent;t.dealt+=tw.dealt;
+  G.towers.splice(G.towers.indexOf(tw),1);
+  t.fst=FUSIONS[t.type];t.sk=1;
+  G.fx.push({k:'ring',x:t.x,y:t.y,r:6,r2:60,life:.6,max:.6,col:'#ffd23f'},{k:'ring',x:tw.x,y:tw.y,r:6,r2:30,life:.4,max:.4,col:'#ffffff'});
+  addText(t.x,t.y-30,'FUSION!','#ffd23f');toast(t.fst.name+'!');sfx.win();
+  return true;
+}
 function upOpts(t){
   var f=formOf(t);
-  if(t.tier===0)return [1,3].map(function(x){return {form:x,st:stageAt(t.type,x)};});
+  if(t.tier===0)return [1,3].filter(function(x){return !pathBanned(t.type,x);}).map(function(x){return {form:x,st:stageAt(t.type,x)};});
   if(t.tier===1)return [{form:f+1,st:stageAt(t.type,f+1)}];
   return [];
 }
@@ -394,15 +459,37 @@ function fmt(n){return Math.abs(n-Math.round(n))<1e-9?String(Math.round(n)):n.to
 var DIFFS={
   easy:{id:'easy',name:'Easy',rounds:25,boss:false,hp:.7,spd:.92,caps:50},
   medium:{id:'medium',name:'Medium',rounds:30,boss:true,hp:1,spd:1,caps:100},
-  hard:{id:'hard',name:'Hard',rounds:35,boss:true,hp:1.3,spd:1.12,caps:200}
+  hard:{id:'hard',name:'Hard',rounds:35,boss:true,hp:1.3,spd:1.12,caps:200},
+  /* a branch of Medium: same rounds and bags, but only damage cans (see NS_* below) */
+  nosupport:{id:'nosupport',name:'Medium: No Support',rounds:30,boss:true,hp:1,spd:1,caps:100,noSupport:1},
+  /* a branch of Hard: 50 rounds, extreme scaling, pricier cans, weaker damage and a single life */
+  /* a branch of Easy: auto + 3x locked on, rounds launch on top of each other, bags spawn closer together */
+  rush:{id:'rush',name:'Easy: Rush',rounds:25,boss:false,hp:.7,spd:.8,caps:60,rush:1,gap:.6,inc:1,startCash:1.5,cost:.95},
+  nightmare:{id:'nightmare',name:'Hard: Nightmare',rounds:50,boss:true,hp:1.6,spd:1.15,caps:350,nightmare:1,dmg:.7,cost:1.4}
 };
+var ALL_TOWERS=TOWER_ORDER.slice(),NS_TOWERS={frosty:1,root:1,burger:1};
+/* No Support: lime's marking path (forms 3 and 4) and volt's boost path (forms 3 and 4) can't be picked */
+function pathBanned(type,form){return !!(DIFF.noSupport&&form>=3&&(type==='lime'||type==='volt'));}
+function descOf(st){return DIFF.noSupport&&st.descNS?st.descNS:st.desc;}
+/* Nightmare: every can and every upgrade costs more. Base prices are remembered so other modes restore them. */
+function applyCostScale(){
+  var m=DIFF.cost||1;
+  function sc(o){if(o._c===undefined)o._c=o.cost;o.cost=m===1?o._c:Math.round(o._c*m/5)*5;}
+  Object.keys(TOWER_DEFS).forEach(function(k){var d=TOWER_DEFS[k];sc(d);d.paths.forEach(function(pa){pa.forEach(sc);});});
+}
+var shopReady=false;
 var DIFF=DIFFS.medium;
+function capsFor(d,m){return Math.round(DIFFS[d].caps*(MAPS[m]||MAPS.picnic).bonus);}
+var view={z:1,x:0,y:0};
 var G, ui={placing:null,ghost:null,sel:null,modal:'title',sig:'',toastT:0};
-function newGame(d,sb){
-  DIFF=DIFFS[d]||DIFFS.medium;WIN_ROUND=DIFF.rounds;
-  G={diff:DIFF.id,sandbox:!!sb,money:sb?1e9:450+(has('pocket')?100:0),lives:sb?99:30+(has('cooler')?5:0),round:1,running:false,over:false,won:false,paused:false,speed:1,auto:false,
+function newGame(d,sb,mp){
+  setMap(mp);DIFF=DIFFS[d]||DIFFS.medium;WIN_ROUND=DIFF.rounds;
+  G={diff:DIFF.id,map:MAP.id,sandbox:!!sb,money:sb?1e9:Math.round((450+(has('pocket')?100:0))*(DIFF.startCash||1)),lives:sb?99:DIFF.nightmare?1:30+(has('cooler')?5:0),round:1,launched:0,rushT:0,running:false,over:false,won:false,paused:false,speed:DIFF.rush?3:1,auto:false,
      towers:[],bags:[],pending:[],projs:[],fx:[],puddles:[],parts:[],texts:[],queue:[],qi:0,rt:0,nid:0,time:0,popped:0,autoT:0,shake:0,best:0,windUsed:false,capsWon:0};
-  ui.placing=null;ui.ghost=null;ui.sel=null;ui.sig='';
+  TOWER_ORDER.length=0;ALL_TOWERS.forEach(function(k){if(!(DIFF.noSupport&&NS_TOWERS[k]))TOWER_ORDER.push(k);});
+  applyCostScale();
+  if(shopReady)buildShop();
+  ui.placing=null;ui.ghost=null;ui.sel=null;ui.sig='';view.z=1;view.x=0;view.y=0;repaintBg();
 }
 newGame();
 var bestRound=0;
@@ -414,12 +501,17 @@ try{coins=parseInt(localStorage.getItem('fizz-caps')||'0',10)||0;owned=JSON.pars
 function saveShop(){try{localStorage.setItem('fizz-caps',String(coins));localStorage.setItem('fizz-perks',JSON.stringify(owned));}catch(e){}}
 function addCoins(n){coins+=n;saveShop();}
 var PERKS=[
-  {id:'deepfreeze',name:'Deep Freeze Gel',cost:75,desc:'Frosty cans freeze and slow bags 25% longer.',icon:function(){return towerIcon('frosty',0);}},
   {id:'secondwind',name:'Second Wind',cost:125,desc:'Once per game, when your last life is lost, every bag pops and you get 15 lives back.',icon:function(){return windIcon();}},
   {id:'pocket',name:'Pocket Change',cost:60,desc:'Start every game with an extra $100.',icon:function(){return perkIcon('pocket');}},
   {id:'cooler',name:'Cooler Box',cost:90,desc:'Start every game with 5 extra lives.',icon:function(){return perkIcon('cooler');}},
   {id:'tipjar',name:'Tip Jar',cost:110,desc:'Round-clear bonus money is 20% bigger.',icon:function(){return perkIcon('tipjar');}},
   {id:'shaken',name:'Shaken Up',cost:160,desc:'Every can shoots 5% faster.',icon:function(){return towerIcon('cola',0);}}
+];
+var UPGRADES=[
+  {id:'deepfreeze',name:'Deep Freeze Gel',cost:75,desc:'Frosty cans freeze and slow bags 25% longer.',icon:function(){return towerIcon('frosty',2);}},
+  {id:'lhreach',name:'Wide-Angle Lens',cost:150,desc:'Lime Lighthouse range is 30% longer, so it marks even more bags.',icon:function(){return towerIcon('lime',4);}},
+  {id:'pickles',name:'Extra Pickles',cost:180,desc:'Every Burger buff is 25% stronger: damage, speed and can range.',icon:function(){return towerIcon('burger',2);}},
+  {id:'fusion',name:'Fusion Fizz',cost:400,desc:'Unlocks Fusion for Cola and Frosty Blue. Fuse two maxed cans of the same kind into a custom Soda Fusion or Frosty Fusion that mixes both of their maxed forms. You can have 2 of each at once.',icon:function(){return perkIcon('fusion');}}
 ];
 function has(id){return !!(owned&&owned[id]);}
 function capSvg(n){
@@ -453,6 +545,9 @@ function perkIcon(id){
     rr(g,-17,-12,34,8,3);g.fillStyle='#fff3d6';g.fill();outline(g,1.6);
     g.beginPath();g.moveTo(-6,-12);g.quadraticCurveTo(0,-22,6,-12);g.lineWidth=3;g.strokeStyle=INK;g.lineCap='round';g.stroke();
     g.beginPath();g.moveTo(0,14);g.bezierCurveTo(-10,7,-5,0,0,5);g.bezierCurveTo(5,0,10,7,0,14);g.fillStyle='#e5383b';g.fill();outline(g,1.2);
+  }else if(id==='fusion'){
+    drawCan(g,'cola',2,0,19,{x:0,y:1},0,1,-.5,1.15);
+    sparkle(g,-16,-18,4.5,'#ffd23f');sparkle(g,17,-8,3.5,'#fff');sparkle(g,13,-22,3,'#ffd23f');
   }else{
     rr(g,-12,-8,24,28,6);g.fillStyle='rgba(190,235,255,.8)';g.fill();outline(g,1.6);
     [[-5,15],[4,15],[0,8]].forEach(function(c){g.beginPath();g.arc(c[0],c[1],5,0,TAU);g.fillStyle='#ffb627';g.fill();outline(g,1.2);});
@@ -463,17 +558,19 @@ function perkIcon(id){
 }
 function secondWind(){
   if(!owned.secondwind||G.windUsed)return false;
-  G.windUsed=true;G.lives=15;G.shake=.9;
+  G.windUsed=true;G.lives=DIFF.nightmare?1:15;G.shake=.9;
   for(var i=0;i<G.bags.length;i++){var b=G.bags[i];if(!b.dead){b.dead=true;crumbs(b.x,b.y,BAGS[b.type].color,8);}}
   G.pending.length=0;
   G.fx.push({k:'ring',x:W/2,y:H/2,r:10,r2:300,life:.7,max:.7,col:'#ffd166'},{k:'ring',x:W/2,y:H/2,r:10,r2:230,life:.9,max:.9,col:'#ffffff'});
-  addText(W/2,H/2,'SECOND WIND!','#ffffff');toast('Second Wind! 15 lives restored');sfx.win();
+  addText(W/2,H/2,'SECOND WIND!','#ffffff');toast(DIFF.nightmare?'Second Wind! One more life':'Second Wind! 15 lives restored');sfx.win();
   return true;
 }
 function shopHtml(){
+  var up=ui.shopTab==='upg',list=up?UPGRADES:PERKS;
   var h='<div class="shophead"><h2>Snack Shop</h2><div class="capstat" aria-label="Bottle caps">'+capSvg(24)+'<b>'+coins+'</b></div></div>'+
-    '<p class="sub" style="margin-bottom:0">Win a game to earn bottle caps (Easy 50, Medium 100, Hard 200). Perks last forever.</p><div class="shoplist">';
-  PERKS.forEach(function(p){
+    '<div class="shoptabs"><button class="'+(up?'':'on')+'" data-act="tab:perks" aria-pressed="'+(up?'false':'true')+'">Perks</button><button class="'+(up?'on':'')+'" data-act="tab:upg" aria-pressed="'+(up?'true':'false')+'">Upgrades</button></div>'+
+    '<p class="sub" style="margin-bottom:0">'+(up?'Secret upgrades change how your cans work. They last forever.':'Win a game to earn bottle caps (Easy 50, Medium 100, Hard 200). Harder maps pay more: Beach Boardwalk +10%, Snack Aisle +25%. Perks last forever.')+'</p><div class="shoplist">';
+  list.forEach(function(p){
     var own=!!owned[p.id],can=coins>=p.cost,bought=ui.bought===p.id,sp='',i;
     if(bought)for(i=0;i<6;i++){var a=i*TAU/6+.4;sp+='<i class="spk" style="--dx:'+Math.round(Math.cos(a)*46)+'px;--dy:'+Math.round(Math.sin(a)*46)+'px"></i>';}
     h+='<div class="item'+(own?' owned':'')+(ui.shopAnim?' anim':'')+(bought?' bought':'')+'"><div class="pic"><img alt="" src="'+p.icon()+'">'+sp+'</div><div class="txt"><div class="nm">'+p.name+'</div><div class="ds">'+p.desc+'</div>'+
@@ -482,7 +579,11 @@ function shopHtml(){
   return h+'</div><button class="big alt" style="width:100%" data-act="shopback">Back</button>';
 }
 
-function starSvg(on){return '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2.8l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 17l-5.8 3.3 1.4-6.4L2.7 9.5l6.5-.7z" fill="'+(on?'#ffb627':'#e6d6b0')+'" stroke="#2b1a10" stroke-width="1.5" stroke-linejoin="round"/></svg>';}
+var STAR_D='M12 2.8l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 17l-5.8 3.3 1.4-6.4L2.7 9.5l6.5-.7z';
+function starSvg(on){
+  if(on===.5)return '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><defs><clipPath id="halfStar"><rect x="0" y="0" width="12" height="24"/></clipPath></defs><path d="'+STAR_D+'" fill="#e6d6b0"/><path d="'+STAR_D+'" fill="#ffb627" clip-path="url(#halfStar)"/><path d="'+STAR_D+'" fill="none" stroke="#2b1a10" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  return '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="'+STAR_D+'" fill="'+(on?'#ffb627':'#e6d6b0')+'" stroke="#2b1a10" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+}
 function sandboxSvg(n){
   return '<svg class="cap" viewBox="0 0 24 24" width="'+n+'" height="'+n+'" aria-hidden="true"><path d="M7.5 9C8 3.6 16 3.6 16.5 9" fill="none" stroke="#2b1a10" stroke-width="1.6" stroke-linecap="round"/><path d="M4.6 9.5h14.8l-1.7 10.7a1.7 1.7 0 01-1.7 1.4H8a1.7 1.7 0 01-1.7-1.4z" fill="#4cc9f0" stroke="#2b1a10" stroke-width="1.5" stroke-linejoin="round"/><path d="M6.2 14.2h11.6" stroke="#2b1a10" stroke-width="1.1" opacity=".45"/><ellipse cx="12" cy="9.5" rx="7.4" ry="1.9" fill="#ffb627" stroke="#2b1a10" stroke-width="1.4"/></svg>';
 }
@@ -490,24 +591,55 @@ function diffHtml(){
   var sb=!!ui.sbPick;
   var rows=sb?[['easy','Easy',1,'Gentler, slower bags. No boss.'],
     ['medium','Medium',2,'Standard bags. The Colossal Crunch boss shows up on round 30.'],
-    ['hard','Hard',3,'Tougher, faster bags. The boss returns on rounds 30, 35, 40 and so on.']]:[['easy','Easy',1,'25 rounds, no boss, gentler bags. A win pays '+DIFFS.easy.caps+' caps.'],
-    ['medium','Medium',2,'30 rounds ending with the Colossal Crunch boss. A win pays '+DIFFS.medium.caps+' caps.'],
-    ['hard','Hard',3,'35 rounds. Faster, tougher bags. The boss returns on round 35 with a huge swarm. A win pays '+DIFFS.hard.caps+' caps.']];
-  var h=(sb?'<h2>Sandbox mode</h2><p class="sub">Infinite lives and cash. Pick a difficulty.</p>':'<h2>Pick a difficulty</h2>')+'<div class="diffs">';
+    ['hard','Hard',3,'Tougher, faster bags. The boss returns on rounds 30, 35, 40 and so on.']]:[['easy','Easy',1,'25 rounds, no boss, gentler bags. A win pays '+capsFor('easy',ui.mapPick)+' caps.'],
+    ['medium','Medium',2,'30 rounds ending with the Colossal Crunch boss. A win pays '+capsFor('medium',ui.mapPick)+' caps.'],
+    ['hard','Hard',3,'35 rounds. Faster, tougher bags. The boss returns on round 35 with a huge swarm. A win pays '+capsFor('hard',ui.mapPick)+' caps.']];
+  var h=(sb?'<h2>Sandbox mode</h2><p class="sub">Infinite lives and cash. Pick a difficulty.</p>':'<h2>Pick a difficulty</h2><p class="sub">Map: '+MAPS[ui.mapPick||'picnic'].name+'</p>')+'<div class="diffs">';
   rows.forEach(function(r,i){
     var st='',j;for(j=0;j<3;j++)st+=starSvg(j<r[2]);
     h+='<button class="dbtn '+r[0]+(ui.shopAnim?' anim':'')+'" style="animation-delay:'+(i*.08)+'s" data-act="diff:'+r[0]+'"'+''+'><span class="stars">'+st+'</span><span><span class="dn">'+r[1]+'</span><small>'+r[3]+'</small></span></button>';
   });
   return h+'</div><button class="big alt" style="width:100%" data-act="diffback">Back</button>';
 }
+var mapIcons={};
+function modeHtml(){
+  var an=ui.shopAnim?' anim':'';
+  if(ui.modeFor==='easy')return '<h2>Easy mode</h2><p class="sub">Map: '+MAPS[ui.mapPick||'picnic'].name+'</p><div class="diffs">'+
+    '<button class="dbtn easy'+an+'" data-act="mode:easy"><span class="stars">'+starSvg(1)+starSvg(0)+starSvg(0)+'</span><span><span class="dn">Standard</span><small>The normal Easy game. 25 rounds, no boss, gentler bags. A win pays '+capsFor('easy',ui.mapPick)+' caps.</small></span></button>'+
+    '<button class="dbtn rush'+an+'" style="animation-delay:.08s" data-act="mode:rush"><span class="stars">'+starSvg(1)+starSvg(.5)+starSvg(0)+'</span><span><span class="dn">Rush</span><small>25 rounds that never wait. 3x speed is locked on, and Auto switches on and locks once you start round 1. Rounds launch on top of each other, bags spawn closer together, but you earn 1.5x money, cans cost 5% less and bags are slower. A win pays '+capsFor('rush',ui.mapPick)+' caps.</small></span></button>'+
+    '</div><button class="big alt" style="width:100%" data-act="modeback">Back</button>';
+  if(ui.modeFor==='hard')return '<h2>Hard mode</h2><p class="sub">Map: '+MAPS[ui.mapPick||'picnic'].name+'</p><div class="diffs">'+
+    '<button class="dbtn hard'+an+'" data-act="mode:hard"><span class="stars">'+starSvg(1)+starSvg(1)+starSvg(1)+'</span><span><span class="dn">Standard</span><small>The normal Hard game. 35 rounds. Faster, tougher bags. The boss returns on round 35 with a huge swarm. A win pays '+capsFor('hard',ui.mapPick)+' caps.</small></span></button>'+
+    '<button class="dbtn nightmare'+an+'" style="animation-delay:.08s" data-act="mode:nightmare"><span class="stars" style="width:68px">'+starSvg(1)+starSvg(1)+starSvg(1)+starSvg(1)+'</span><span><span class="dn">Nightmare</span><small>50 rounds of extreme scaling. Cans cost more, everything deals less damage, and you only have 1 life. Scary music and a gloomy map. A win pays '+capsFor('nightmare',ui.mapPick)+' caps.</small></span></button>'+
+    '</div><button class="big alt" style="width:100%" data-act="modeback">Back</button>';
+  return '<h2>Medium mode</h2><p class="sub">Map: '+MAPS[ui.mapPick||'picnic'].name+'</p><div class="diffs">'+
+    '<button class="dbtn medium'+an+'" data-act="mode:medium"><span class="stars">'+starSvg(1)+starSvg(1)+starSvg(0)+'</span><span><span class="dn">Standard</span><small>The normal Medium game. 30 rounds ending with the Colossal Crunch boss. A win pays '+capsFor('medium',ui.mapPick)+' caps.</small></span></button>'+
+    '<button class="dbtn hard'+an+'" style="animation-delay:.08s" data-act="mode:nosupport"><span class="stars">'+starSvg(1)+starSvg(1)+starSvg(1)+'</span><span><span class="dn">No Support</span><small>Damage cans only. No Frosty Blue, Root Beer or Burger, no Lime marking, no Volt boosts, and Grape Geyser cannot slow. Acid Orange is still allowed. A win pays '+capsFor('nosupport',ui.mapPick)+' caps.</small></span></button>'+
+    '</div><button class="big alt" style="width:100%" data-act="modeback">Back</button>';
+}
+function mapIcon(id){
+  if(mapIcons[id])return mapIcons[id];
+  var keep=MAP.id,cv2=document.createElement('canvas');cv2.width=180;cv2.height=240;
+  var g=cv2.getContext('2d');g.scale(.5,.5);
+  setMap(id);paintBg(g);setMap(keep);
+  return mapIcons[id]=cv2.toDataURL();
+}
+function mapHtml(){
+  var h='<h2>Pick a map</h2><p class="sub">'+(ui.sbPick?'Sandbox mode':'Winning on a harder map pays more bottle caps.')+'</p><div class="diffs">';
+  Object.keys(MAPS).forEach(function(k,i){
+    var m=MAPS[k],st='',j;for(j=0;j<3;j++)st+=starSvg(j<m.stars);
+    h+='<button class="dbtn mbtn '+(m.stars>2?'hard':m.stars>1?'medium':'easy')+(ui.shopAnim?' anim':'')+'" style="animation-delay:'+(i*.08)+'s" data-act="map:'+k+'"><img alt="" src="'+mapIcon(k)+'"><span><span class="dn">'+m.name+'</span><span class="stars">'+st+'</span><small>'+m.tag+'. '+m.desc+(m.bonus>1&&!ui.sbPick?' <b>+'+Math.round((m.bonus-1)*100)+'% bottle caps on a win.</b>':'')+'</small></span></button>';
+  });
+  return h+'</div><button class="big alt" style="width:100%" data-act="mapback">Back</button>';
+}
 function shopTail(kind){
   var s='';
-  if(kind==='won'&&G.capsWon)s+='<div class="capsgain">'+capSvg(26)+'<span><b>+'+G.capsWon+' bottle caps</b> for beating round '+WIN_ROUND+'! Spend them in the shop.</span></div>';
+  if(kind==='won'&&G.capsWon)s+='<div class="capsgain">'+capSvg(26)+'<span><b>+'+G.capsWon+' bottle caps</b> for beating round '+WIN_ROUND+(MAP.bonus>1?' on '+MAP.name+' (+'+Math.round((MAP.bonus-1)*100)+'% map bonus)':'')+'! Spend them in the shop.</span></div>';
   return s+'<button class="big alt shopbtn" data-act="shop">'+capSvg(20)+'Snack Shop <span class="have">'+coins+'</span></button>'+
     '<button class="big alt shopbtn" data-act="sandbox">'+sandboxSvg(20)+'Sandbox</button>';
 }
 function buyPerk(id){
-  var p=PERKS.filter(function(x){return x.id===id;})[0];
+  var p=PERKS.concat(UPGRADES).filter(function(x){return x.id===id;})[0];
   if(!p||owned[id]||coins<p.cost)return;
   coins-=p.cost;owned[id]=1;saveShop();sfx.up();
   ui.bought=id;showOverlay('shop');ui.bought=null;
@@ -594,6 +726,21 @@ var TRACKS=[
     [[0,83,.5],[.5,81,.5],[1,79,1],[2,74,1],[3,79,1]],
     [[0,80,.5],[.5,83,.5],[1,88,1],[2,86,1],[3,83,1]]]}
 ];
+/* Nightmare theme: slow, low and out of tune. Used instead of the normal tracks (and hidden from the settings list). */
+var NM_TRACK={name:'Nightmare',tag:'Dread',bpm:58,
+   chords:[{b:33,a:[57,60,63,66]},{b:34,a:[58,61,64,67]},{b:32,a:[56,59,62,65]},{b:33,a:[57,60,63,69]}],
+   arp:[0,2,1,3,1,3,0,2],arpType:'triangle',arpV:.035,arpLen:2.6,
+   bass:[0,4],bassType:'sawtooth',bassV:.07,bassLen:7,hat:{3:.35,7:.6},melType:'sine',melV:.075,
+   mel:[
+    [[0,81,2],[2,80,2]],
+    [[0,77,3],[3,78,1]],
+    [[0,84,1],[1,83,1],[2,80,2]],
+    [[0,75,4]],
+    [[0,81,2],[2,82,2]],
+    [[0,78,1.5],[1.5,77,.5],[2,74,2]],
+    [[0,87,.5],[.5,86,.5],[1,83,1],[2,80,2]],
+    [[0,69,4]]]};
+function curTrack(){return G&&G.diff==='nightmare'?NM_TRACK:(TRACKS[music.track]||TRACKS[0]);}
 function mNote(f,t,dur,type,vol){
   var o=AC.createOscillator(),g=AC.createGain();
   o.type=type;o.frequency.value=f;
@@ -609,7 +756,7 @@ function mHat(t,v){
 }
 function mTick(){
   if(!AC||!music.on)return;
-  var T=TRACKS[music.track]||TRACKS[0],E=60/T.bpm/2;
+  var T=curTrack(),E=60/T.bpm/2;
   while(music.next<AC.currentTime+.3){
     var st=music.step,bar=st>>3,e=st&7,t=music.next,ch=T.chords[bar&3];
     mNote(mf(ch.a[T.arp[e]]),t,E*T.arpLen,T.arpType,T.arpV);
@@ -638,6 +785,7 @@ var CHIP_INFO={
   spicy:'Fast. Immune to Frosty Blue slows and freezes.',
   ranch:'Fast. Immune to hot attacks (Lime beams, Volt lightning) and to Frosty Blue.',
   bbq:'Tough and sturdy. No special traits.',
+  tortilla:'Very fast and weak. Runs through the pack and heals every other bag it passes by 20% of its health (10% for big bags). Dodges 30% of attacks.',
   kettle:'Has armour. Damage hits the armour first, and the health bar is safe until the armour is gone.',
   family:'Big bag. Splits into 4 Snack Packs when popped.',
   mega:'Party bag with a party hat. Splits into 2 Family Size bags when popped.',
@@ -692,7 +840,7 @@ function readSave(txt){
   var o;
   try{o=JSON.parse(atob(txt.slice(6)));}catch(e){return null;}
   if(!o||o.v!==1||typeof o.caps!=='number'||!(o.caps>=0)||o.caps>1e9||!Array.isArray(o.perks))return null;
-  var ids=PERKS.map(function(x){return x.id;}),pk={};
+  var ids=PERKS.concat(UPGRADES).map(function(x){return x.id;}),pk={};
   o.perks.forEach(function(k){if(ids.indexOf(k)>=0)pk[k]=1;});
   return {caps:Math.floor(o.caps),perks:pk,best:Math.max(0,Math.min(9999,Math.floor(+o.best||0)))};
 }
@@ -707,7 +855,7 @@ function settingsAct(a){
   if(a==='restart'){ui.confirm='restart';re();return true;}
   if(a==='restartyes'){
     var d=G.diff,sbRun=G.sandbox;ui.confirm=null;ui.setMsg=null;ui.setFrom=null;ui.saveCode=null;
-    $('btnGear').classList.remove('on');newGame(d,sbRun);hideOverlay();return true;
+    $('btnGear').classList.remove('on');newGame(d,sbRun,G.map);hideOverlay();return true;
   }
   if(a==='confno'){ui.confirm=null;re();return true;}
   if(a==='exitsb'){ui.confirm='exitsb';re();return true;}
@@ -748,6 +896,7 @@ function spotCheck(x,y){
   if(x<14||x>W-14||y<14||y>H-14)return 'Too close to the edge';
   if(pathDist(x,y)<PATH_W/2+TOWER_R+2)return 'Too close to the trail';
   for(var i=0;i<OBST.length;i++)if(Math.hypot(x-OBST[i].x,y-OBST[i].y)<OBST[i].r+TOWER_R)return 'Food is in the way';
+  if(MAP.BLOCK)for(var q=0;q<MAP.BLOCK.length;q++)if(rectDist(x,y,MAP.BLOCK[q])<TOWER_R+2)return 'A shelf is in the way';
   for(var j=0;j<G.towers.length;j++)if(Math.hypot(x-G.towers[j].x,y-G.towers[j].y)<TOWER_R*2+2)return 'Too close to another can';
   return '';
 }
@@ -794,17 +943,31 @@ function makeBag(type,d,round){
           slowT:0,slowF:1,frzT:0,stunT:0,acid:0,acidT:0,vulnF:1,vulnT:0,sp:(def.spawn?def.spawn[2]:0),flash:0,anim:Math.random()*6,dead:false,round:round};
 }
 function buildQueue(r){
-  var q=[],cursor=.5,g=roundGroups(r);
+  var q=[],gp=DIFF.gap||1,cursor=.5*gp,g=roundGroups(r);
   for(var i=0;i<g.length;i++){
     var t=g[i][3]!==undefined?g[i][3]:cursor;
-    for(var n=0;n<g[i][1];n++){q.push({t:t,type:g[i][0]});t+=g[i][2];}
-    if(g[i][3]===undefined)cursor=t+1;
+    if(g[i][4]==='end'){t=0;for(var qq=0;qq<q.length;qq++)t=Math.max(t,q[qq].t);t+=1.5;}
+    for(var n=0;n<g[i][1];n++){q.push({t:t,type:g[i][0]});t+=g[i][2]*gp;}
+    if(g[i][3]===undefined)cursor=t+gp;
   }
   q.sort(function(a,b){return a.t-b.t;});
   return q;
 }
+/* Rush: a new round is launched every few seconds and its bags join the ones still on the trail. */
+var RUSH_MAX=24,RUSH_AFTER=5;
+function rushLaunch(){
+  var r=G.round,q=buildQueue(r),off=0,i;
+  if(G.running)off=G.rt;else{G.queue=[];G.qi=0;G.rt=0;}
+  for(i=0;i<q.length;i++){q[i].t+=off;q[i].r=r;}
+  G.queue=G.queue.concat(q);G.queue.sort(function(a,b){return a.t-b.t;});
+  G.running=true;G.rushT=0;G.autoT=0;G.launched=r;G.round=r+1;
+  G.auto=true;
+  if(r>1){G.money+=Math.round(roundBonus(r-1)*(DIFF.inc||1));saveBest(r-1);}
+  ui.placing=null;ui.ghost=null;
+}
 function startRound(){
   if(G.running||G.over)return;
+  if(DIFF.rush&&!G.sandbox){if(G.launched<WIN_ROUND||G.won)rushLaunch();return;}
   G.queue=buildQueue(G.round);G.qi=0;G.rt=0;G.running=true;G.autoT=0;
   if(G.queue.some(function(q){return BAGS[q.type].boss;})){toast('BOSS ROUND! The Colossal Crunch is here');G.shake=.5;}
   ui.placing=null;ui.ghost=null;
@@ -819,16 +982,19 @@ function crumbs(x,y,col,n){
 var curSrc=null;
 function damageBag(b,dmg,quiet){
   if(b.dead)return;
-  var dd=dmg*(curSrc&&curSrc.dm||1)*(b.vulnT>0?b.vulnF:1);if(b.armor>0){var ab=Math.min(dd,b.armor);b.armor-=ab;if(curSrc)curSrc.dealt+=ab;if(!quiet)b.flash=.08;return;}
+  var dgc=BAGS[b.type].dodge;
+  if(dgc&&!quiet&&Math.random()<dgc){if(!(b.dgT>0)){addText(b.x,b.y-10,'Dodge!','#c8f7ff');b.dgT=.35;}return 1;}
+  var dd=dmg*(DIFF.dmg||1)*(curSrc&&curSrc.dm||1)*(b.vulnT>0?b.vulnF:1);if(b.armor>0){var ab=Math.min(dd,b.armor);b.armor-=ab;if(curSrc)curSrc.dealt+=ab;if(!quiet)b.flash=.08;return;}
   if(curSrc)curSrc.dealt+=Math.min(dd,b.hp);
   b.hp-=dd;if(!quiet)b.flash=.08;
   if(b.hp<=0)popBag(b);
 }
 function popBag(b){
   var def=BAGS[b.type];
-  b.dead=true;G.money+=def.reward;G.popped++;
+  var gain=Math.round(def.reward*(DIFF.inc||1));
+  b.dead=true;G.money+=gain;G.popped++;
   crumbs(b.x,b.y,def.color,def.size>=26?22:def.size>=19?10:6);
-  if(def.reward>=5&&!G.sandbox)addText(b.x,b.y-8,'+$'+def.reward);
+  if(def.reward>=5&&!G.sandbox)addText(b.x,b.y-8,'+$'+gain);
   if(def.kids){
     for(var i=0;i<def.kids[1];i++){
       var k=makeBag(def.kids[0],Math.max(0,b.d-i*8-2),b.round);G.pending.push(k);
@@ -850,7 +1016,7 @@ function leak(b){
   if(G.lives<=0&&!secondWind())gameOver();
 }
 function gameOver(){
-  G.lives=0;G.over=true;G.running=false;saveBest(G.round);
+  G.lives=0;G.over=true;G.running=false;saveBest(DIFF.rush?G.launched:G.round);
   ui.modal='over';ui.placing=null;ui.ghost=null;showOverlay('over');
 }
 /* sandbox: jump to any round. Doing it mid-round cancels the round and clears the field. */
@@ -866,10 +1032,14 @@ function setRound(n){
 function endRound(){
   G.running=false;
   if(G.sandbox){var cleared=G.round;G.round=Math.min(SB_MAX,G.round+1);toast('Round '+cleared+' cleared');return;}
+  if(DIFF.rush){
+    if(G.launched>=WIN_ROUND&&!G.won){G.won=true;G.money+=Math.round(roundBonus(G.launched)*(DIFF.inc||1));saveBest(G.launched);var cr=capsFor(DIFF.id,G.map);G.capsWon=cr;addCoins(cr);ui.modal='won';sfx.win();showOverlay('won');}
+    return;
+  }
   var bonus=roundBonus(G.round),done=G.round;
   G.money+=bonus;G.round++;saveBest(done);
   toast('Round '+done+' cleared  +$'+bonus);
-  if(done>=WIN_ROUND&&!G.won){G.won=true;G.capsWon=DIFF.caps;addCoins(DIFF.caps);ui.modal='won';sfx.win();showOverlay('won');}
+  if(done>=WIN_ROUND&&!G.won){G.won=true;var cw=capsFor(DIFF.id,G.map);G.capsWon=cw;addCoins(cw);ui.modal='won';sfx.win();showOverlay('won');}
 }
 
 /* ---------- aiming ---------- */
@@ -880,7 +1050,20 @@ function predict(b,speed,ox,oy){
   for(var i=0;i<3;i++){posAt(Math.min(PLEN,b.d+bagSpeed(b)*t),_q);t=Math.hypot(_q.x-ox,_q.y-oy)/speed;}
   return {x:_q.x,y:_q.y,t:t};
 }
-var HOT={beam:1,arc:1};
+var HOT={beam:1,arc:1},SEE={shot:1,beam:1,arc:1};
+function blocked(x1,y1,x2,y2){
+  var B=MAP.BLOCK;if(!B)return false;
+  for(var i=0;i<B.length;i++){
+    var r=B[i],t0=0,t1=1,dx=x2-x1,dy=y2-y1,p=[-dx,dx,-dy,dy],q=[x1-r.x,r.x+r.w-x1,y1-r.y,r.y+r.h-y1],ok=true;
+    for(var k=0;k<4;k++){
+      if(p[k]===0){if(q[k]<0){ok=false;break;}}
+      else{var u=q[k]/p[k];if(p[k]<0){if(u>t1){ok=false;break;}if(u>t0)t0=u;}else{if(u<t0){ok=false;break;}if(u<t1)t1=u;}}
+    }
+    if(ok&&t0<=t1)return true;
+  }
+  return false;
+}
+function rectDist(px,py,r){return Math.hypot(Math.max(r.x-px,0,px-(r.x+r.w)),Math.max(r.y-py,0,py-(r.y+r.h)));}
 function pickTarget(t,st){
   var best=null,bv=0,R=st.range*(t.rm||1),m=t.mode;
   for(var i=0;i<G.bags.length;i++){
@@ -888,6 +1071,7 @@ function pickTarget(t,st){
     if(HOT[st.kind]&&BAGS[b.type].hotImmune)continue;
     var dx=b.x-t.x,dy=b.y-t.y,rr=R+b.r,d2=dx*dx+dy*dy;
     if(d2>rr*rr)continue;
+    if(MAP.BLOCK&&SEE[st.kind]&&blocked(t.x,t.y-6,b.x,b.y))continue;
     var v=m==='first'?b.d:m==='last'?-b.d:m==='strong'?b.hp*1000+b.d*.01:-d2;
     if(!best||v>bv){best=b;bv=v;}
   }
@@ -904,11 +1088,11 @@ function fire(t,st,tgt){
     var cn=st.count||1;
     for(var n=0;n<cn;n++){var a2=ang+(n-(cn-1)/2)*(st.fan||0);
       G.projs.push({k:'shot',x:mx,y:my,vx:Math.cos(a2)*st.speed,vy:Math.sin(a2)*st.speed,life:st.range*(t.rm||1)*1.25/st.speed+.05,
-        dmg:st.dmg,pierce:st.pierce,hits:[],r:st.pr,type:t.type,big:!!st.big,acid:st.acid,src:t});}
+        dmg:st.dmg,pierce:st.pierce,hits:[],r:st.pr,type:t.type,big:!!st.big,acid:st.acid,knock:st.knock,puddle:st.puddle,src:t});}
   }else if(st.kind==='bomb'){
     var p2=predict(tgt,st.speed,mx,my);
     G.projs.push({k:'bomb',sx:mx,sy:my,tx:p2.x,ty:p2.y,t:0,dur:Math.max(.3,Math.hypot(p2.x-mx,p2.y-my)/st.speed),
-      dmg:st.dmg,radius:st.radius,slow:st.slow,slowDur:st.slowDur,cluster:st.cluster,src:t,x:mx,y:my});
+      dmg:st.dmg,radius:st.radius,slow:DIFF.noSupport?0:st.slow,slowDur:st.slowDur,cluster:st.cluster,src:t,x:mx,y:my});
   }else if(st.kind==='beam'){
     var ux=(tgt.x-mx)/(Math.hypot(tgt.x-mx,tgt.y-my)||1),uy=(tgt.y-my)/(Math.hypot(tgt.x-mx,tgt.y-my)||1);
     var hits=[tgt],far=Math.hypot(tgt.x-mx,tgt.y-my);
@@ -923,7 +1107,7 @@ function fire(t,st,tgt){
       arr.sort(function(a,c){return a[0]-c[0];});
       for(var j=0;j<arr.length&&hits.length<st.pierce;j++){hits.push(arr[j][1]);far=Math.max(far,arr[j][0]);}
     }
-    if(st.mark){for(var m=0;m<G.bags.length;m++){var mb=G.bags[m];if(!mb.dead&&!BAGS[mb.type].hotImmune&&(mb===tgt||(st.mark[2]&&Math.hypot(mb.x-tgt.x,mb.y-tgt.y)<=st.mark[2]))){mb.vulnF=Math.max(mb.vulnT>0?mb.vulnF:1,st.mark[0]);mb.vulnT=st.mark[1];}}}
+    if(st.mark){for(var m=0;m<G.bags.length;m++){var mb=G.bags[m];if(!mb.dead&&!BAGS[mb.type].hotImmune&&(mb===tgt||(st.mark[2]<0?(mb.x>-4&&mb.x<W+4&&Math.hypot(mb.x-t.x,mb.y-t.y)<=st.range*(t.rm||1)+mb.r):(st.mark[2]&&Math.hypot(mb.x-tgt.x,mb.y-tgt.y)<=st.mark[2])))){mb.vulnF=Math.max(mb.vulnT>0?mb.vulnF:1,st.mark[0]);mb.vulnT=st.mark[1];}}}
     for(var k=0;k<hits.length;k++)damageBag(hits[k],st.dmg);
     G.fx.push({k:'beam',x1:mx,y1:my,x2:mx+ux*(far+10),y2:my+uy*(far+10),life:.2,max:.2,w:t.tier===2?4:2.5});
   }else if(st.kind==='arc'){
@@ -971,6 +1155,19 @@ function updateBurger(t,st,dt){
     if(tg){var pp=posAt(Math.min(PLEN,tg.d+22),{x:0,y:0});G.puddles.push({x:pp.x,y:pp.y,r:st.spill[2],life:6,max:6,stun:st.spill[1],hit:[]});t.sp2=st.spill[0];t.sk=1;sfx.splash();}
   }
 }
+var _kp={x:0,y:0};
+/* Root Beer foam shoves a bag back along the path. Big bags get pushed less, the boss barely moves. */
+function knockBag(b,k){
+  var d=BAGS[b.type];k*=d.boss?.2:d.heavy?.5:1;
+  b.d=Math.max(0,b.d-k);posAt(b.d,_kp);b.x=_kp.x;b.y=_kp.y;
+}
+/* puddle: [radius, stun seconds, slow factor, slow seconds, life, seconds between puddles] */
+function foamPuddle(p,b){
+  var s=p.src,pd=p.puddle;
+  if(p.pud||!s||(s.pdT||0)>G.time)return;
+  p.pud=1;s.pdT=G.time+pd[5];
+  G.puddles.push({x:b.x,y:b.y,r:pd[0],life:pd[4],max:pd[4],stun:pd[1],slowF:pd[2],slowDur:pd[3],hit:[],foam:1});
+}
 function updatePuddles(dt){
   var a=G.puddles;
   for(var i=a.length-1;i>=0;i--){
@@ -979,8 +1176,9 @@ function updatePuddles(dt){
     for(var j=0;j<G.bags.length;j++){
       var b=G.bags[j];
       if(b.dead||p.hit.indexOf(b.id)>=0||Math.hypot(b.x-p.x,b.y-p.y)>p.r+b.r*.5)continue;
-      p.hit.push(b.id);b.stunT=Math.max(b.stunT,BAGS[b.type].boss?1:p.stun);b.flash=.08;
-      addText(b.x,b.y-10,'Slip!','#9be7ff');
+      p.hit.push(b.id);b.flash=.08;
+      if(p.stun>0){b.stunT=Math.max(b.stunT,BAGS[b.type].boss?Math.min(1,p.stun):p.stun);addText(b.x,b.y-10,'Slip!','#9be7ff');}
+      if(p.slowF)applySlow(b,p.slowF,p.slowDur);
     }
   }
 }
@@ -1018,8 +1216,8 @@ function updateProjs(dt){
         var b=bags[j];if(b.dead)continue;
         var dx=b.x-p.x,dy=b.y-p.y,rr=b.r+p.r;
         if(dx*dx+dy*dy<=rr*rr&&p.hits.indexOf(b.id)<0){
-          p.hits.push(b.id);curSrc=p.src;damageBag(b,p.dmg);if(p.acid&&!b.dead){b.acid=Math.max(b.acidT>0?b.acid:0,p.acid[0]);b.acidT=p.acid[1];b.acidSrc=p.src;}
-          if(--p.pierce<=0){dead=true;break;}
+          p.hits.push(b.id);curSrc=p.src;var dgd=damageBag(b,p.dmg);if(p.acid&&!b.dead&&!dgd){b.acid=Math.max(b.acidT>0?b.acid:0,p.acid[0]);b.acidT=p.acid[1];b.acidSrc=p.src;}
+          if(!dgd){if(p.puddle)foamPuddle(p,b);if(p.knock&&!b.dead)knockBag(b,p.knock);}if(--p.pierce<=0){dead=true;break;}
         }
       }
     }else{
@@ -1043,13 +1241,14 @@ function step(dt){
   if(!G.over){
     if(G.running){
       G.rt+=dt;
-      while(G.qi<G.queue.length&&G.queue[G.qi].t<=G.rt){G.bags.push(makeBag(G.queue[G.qi].type,0,G.round));G.qi++;}
+      while(G.qi<G.queue.length&&G.queue[G.qi].t<=G.rt){G.bags.push(makeBag(G.queue[G.qi].type,0,G.queue[G.qi].r||G.round));G.qi++;}
     }
     var bags=G.bags,i;
     for(i=0;i<bags.length;i++){
       var b=bags[i];if(b.dead)continue;
       if(b.slowT>0){b.slowT-=dt;if(b.slowT<=0)b.slowF=1;}
       if(b.flash>0)b.flash-=dt;
+      if(b.dgT>0)b.dgT-=dt;
       if(b.frzT>0)b.frzT-=dt;
       if(b.stunT>0)b.stunT-=dt;
       if(b.vulnT>0)b.vulnT-=dt;
@@ -1059,24 +1258,41 @@ function step(dt){
       if(b.d>=PLEN){leak(b);continue;}
       posAt(b.d,_p);b.x=_p.x;b.y=_p.y;
     }
-    for(i=0;i<G.towers.length;i++){var rt0=G.towers[i];rt0.buff=1;rt0.bd=0;rt0.bs=0;rt0.br=0;rt0.rsh=false;}
-    for(i=0;i<G.towers.length;i++){var bt=G.towers[i],bs=stOf(bt);if(bs.buff)for(var j2=0;j2<G.towers.length;j2++){var o2=G.towers[j2];if(o2!==bt&&Math.hypot(o2.x-bt.x,o2.y-bt.y)<=bs.buff[1])o2.buff=Math.max(o2.buff,bs.buff[0]);}}
+    /* Tortilla Healers: every bag they run past heals once per healer (20%, only 10% for big bags). Armour is not restored. */
+    for(i=0;i<bags.length;i++){
+      var hb=bags[i],hd=BAGS[hb.type];if(hb.dead||!hd.heal||hb.x<-4)continue;
+      hb.hl=hb.hl||[];var did=false;
+      for(var hj=0;hj<bags.length;hj++){
+        var tb=bags[hj];if(tb===hb||tb.dead||tb.hp>=tb.max||BAGS[tb.type].heal||hb.hl.indexOf(tb.id)>=0)continue;
+        if(Math.hypot(tb.x-hb.x,tb.y-hb.y)>hd.heal[2]+tb.r)continue;
+        var amt=Math.max(1,Math.round(tb.max*(BAGS[tb.type].heavy?hd.heal[1]:hd.heal[0])));
+        tb.hp=Math.min(tb.max,tb.hp+amt);hb.hl.push(tb.id);did=true;
+        addText(tb.x,tb.y-12,'+'+amt,'#7dffa8');
+      }
+      if(did)G.fx.push({k:'ring',x:hb.x,y:hb.y,r:4,r2:hd.heal[2],life:.35,max:.35,col:'#7dffa8'});
+    }
+    for(i=0;i<G.towers.length;i++){var rt0=G.towers[i];rt0.buff=1;rt0.bd=0;rt0.bs=0;rt0.br=0;rt0.rsh=false;rt0.bf=rt0.bf||[];rt0.bf.length=0;}
+    for(i=0;i<G.towers.length;i++){var bt=G.towers[i],bs=stOf(bt);if(bs.buff)for(var j2=0;j2<G.towers.length;j2++){var o2=G.towers[j2];if(o2!==bt&&Math.hypot(o2.x-bt.x,o2.y-bt.y)<=bs.buff[1]){o2.buff=Math.max(o2.buff,bs.buff[0]);o2.bf.push(bt);}}}
     for(i=0;i<G.towers.length;i++){
       var bg=G.towers[i],gs=stOf(bg);if(gs.kind!=='aura')continue;
       bg.cyc=(bg.cyc||0)+dt;
       var on=!!gs.rush&&bg.cyc%gs.rush[0]<gs.rush[1];
-      var cdm=gs.bd+(on?gs.rush[3]:0),csp=gs.bs+(on?gs.rush[2]:0);
+      var pk=has('pickles')?1.25:1,cdm=gs.bd*pk+(on?gs.rush[3]:0),csp=gs.bs*pk+(on?gs.rush[2]:0);
       for(var j3=0;j3<G.towers.length;j3++){
         var o3=G.towers[j3];if(o3===bg||stOf(o3).kind==='aura'||Math.hypot(o3.x-bg.x,o3.y-bg.y)>gs.range)continue;
-        o3.bd=Math.max(o3.bd,cdm);o3.bs=Math.max(o3.bs,csp);o3.br=Math.max(o3.br,gs.br||0);if(on)o3.rsh=true;
+        o3.bd=Math.max(o3.bd,cdm);o3.bs=Math.max(o3.bs,csp);o3.br=Math.max(o3.br,(gs.br||0)*pk);if(on)o3.rsh=true;o3.bf.push(bg);
       }
     }
-    for(i=0;i<G.towers.length;i++){var q3=G.towers[i];q3.dm=1+q3.bd;q3.rm=1+q3.br;q3.buff+=q3.bs+(has('shaken')?.05:0);}
+    for(i=0;i<G.towers.length;i++){var q3=G.towers[i];q3.dm=1+q3.bd;q3.rm=1+q3.br;if(has('lhreach')){var ls=stOf(q3);if(ls.mark&&ls.mark[2]<0)q3.rm+=.3;}q3.buff+=q3.bs+(has('shaken')?.05:0);}
     for(i=0;i<G.towers.length;i++)updateTower(G.towers[i],dt);
     updateProjs(dt);updatePuddles(dt);curSrc=null;
     var j=0;for(i=0;i<bags.length;i++)if(!bags[i].dead)bags[j++]=bags[i];
     bags.length=j;
     if(G.pending.length){for(i=0;i<G.pending.length;i++)bags.push(G.pending[i]);G.pending.length=0;}
+    if(DIFF.rush&&G.running&&!G.sandbox&&(G.launched<WIN_ROUND||G.won)){
+      G.rushT+=dt;
+      if(G.rushT>=RUSH_MAX||(G.qi>=G.queue.length&&G.rushT>=RUSH_AFTER))rushLaunch();
+    }
     if(G.running&&!G.over&&G.qi>=G.queue.length&&bags.length===0)endRound();
     else if(!G.running&&G.auto&&!G.over&&ui.modal===null){G.autoT+=dt;if(G.autoT>1.2)startRound();}
   }
@@ -1088,17 +1304,17 @@ function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);
 function sparkle(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.moveTo(x,y-r);c.quadraticCurveTo(x,y,x+r,y);c.quadraticCurveTo(x,y,x,y+r);c.quadraticCurveTo(x,y,x-r,y);c.quadraticCurveTo(x,y,x,y-r);c.fill();}
 function outline(c,w){c.lineWidth=w||1.5;c.strokeStyle=INK;c.lineJoin='round';c.stroke();}
 
-function paintBg(c){
-  c.fillStyle='#fff6e2';c.fillRect(0,0,W,H);
-  c.fillStyle='rgba(214,40,57,.15)';
+function paintBg(c,dark){
+  c.fillStyle=MAP.bg;c.fillRect(0,0,W,H);
+  c.fillStyle=MAP.stripe;
   for(var x=0;x<W;x+=48)c.fillRect(x,0,24,H);
-  for(var y=0;y<H;y+=48)c.fillRect(0,y,W,24);
+  if(MAP.grid)for(var y=0;y<H;y+=48)c.fillRect(0,y,W,24);
   c.lineCap='butt';c.lineJoin='round';
   function trail(w,col){c.beginPath();c.moveTo(WP[0][0],WP[0][1]);for(var i=1;i<WP.length;i++)c.lineTo(WP[i][0],WP[i][1]);c.lineWidth=w;c.strokeStyle=col;c.stroke();}
   trail(PATH_W+8,'rgba(0,0,0,.14)');
   trail(PATH_W+5,INK);
-  trail(PATH_W,'#d9a066');
-  c.setLineDash([7,9]);trail(2,'#f0cf9a');c.setLineDash([]);
+  trail(PATH_W,MAP.dirt);
+  c.setLineDash([7,9]);trail(2,MAP.dash);c.setLineDash([]);
   c.strokeStyle='rgba(107,64,30,.22)';c.lineWidth=1.5;
   for(var s=0;s<SEG.length;s++){
     var g=SEG[s],ux=(g.x2-g.x1)/g.len,uy=(g.y2-g.y1)/g.len;
@@ -1108,16 +1324,42 @@ function paintBg(c){
     }
   }
   for(var k=0;k<OBST.length;k++)paintFood(c,OBST[k]);
+  if(MAP.BLOCK)MAP.BLOCK.forEach(function(r){paintBlock(c,r);});
   // start chevrons
   c.fillStyle=INK;
-  for(var n=0;n<3;n++){var cx=8+n*9;c.beginPath();c.moveTo(cx,52);c.lineTo(cx+7,60);c.lineTo(cx,68);c.lineTo(cx+2,60);c.closePath();c.fill();}
+  var y0=WP[0][1];for(var n=0;n<3;n++){var cx=8+n*9;c.beginPath();c.moveTo(cx,y0-8);c.lineTo(cx+7,y0);c.lineTo(cx,y0+8);c.lineTo(cx+2,y0);c.closePath();c.fill();}
   // party hat at the exit
-  c.save();c.translate(336,372);
+  c.save();c.translate(MAP.hat[0],MAP.hat[1]);
   c.beginPath();c.moveTo(-11,12);c.lineTo(11,12);c.lineTo(0,-16);c.closePath();c.fillStyle='#ff5ea8';c.fill();outline(c,1.6);
   c.fillStyle='#ffd23f';c.beginPath();c.moveTo(-6,2);c.lineTo(6,2);c.lineTo(8,7);c.lineTo(-8,7);c.closePath();c.fill();
   c.beginPath();c.arc(0,-17,4,0,TAU);c.fillStyle='#4cc9f0';c.fill();outline(c,1.4);
   c.restore();
-  c.fillStyle=INK;c.font='700 9px "Fredoka",sans-serif';c.textAlign='center';c.fillText('PARTY',336,392);
+  c.fillStyle=INK;c.font='700 9px "Fredoka",sans-serif';c.textAlign='center';c.fillText('PARTY',MAP.hat[0],MAP.hat[1]+20);
+  if(dark)paintGloom(c);
+}
+/* Nightmare map: the same table drowned in shadow, with a sickly red vignette and a few stains */
+function paintGloom(c){
+  c.fillStyle='rgba(6,3,16,.8)';c.fillRect(0,0,W,H);
+  var g=c.createRadialGradient(W/2,H/2,H*.18,W/2,H/2,H*.72);
+  g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.6,'rgba(20,0,10,.5)');g.addColorStop(1,'rgba(50,0,8,.88)');
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  var seed=7,i;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280;}
+  for(i=0;i<14;i++){c.beginPath();c.ellipse(rnd()*W,rnd()*H,4+rnd()*12,3+rnd()*8,rnd()*3,0,TAU);c.fillStyle='rgba(70,0,12,'+(.18+rnd()*.2)+')';c.fill();}
+  c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=1;
+  for(i=0;i<6;i++){var x=rnd()*W,y=rnd()*H;c.beginPath();c.moveTo(x,y);c.lineTo(x+(rnd()-.5)*30,y+rnd()*24);c.lineTo(x+(rnd()-.5)*40,y+16+rnd()*30);c.stroke();}
+}
+function paintBlock(c,r){
+  var cols=['#e5383b','#ffb627','#3ddc97','#4cc9f0','#8e44ad'],i,j;
+  c.fillStyle='rgba(0,0,0,.22)';rr(c,r.x+3,r.y+5,r.w,r.h,5);c.fill();
+  rr(c,r.x,r.y,r.w,r.h,5);c.fillStyle='#8b99b8';c.fill();outline(c,1.8);
+  rr(c,r.x+3,r.y+3,r.w-6,r.h-6,3);c.fillStyle='#eef2f8';c.fill();outline(c,1);
+  var rows=r.h>=36?2:1,rh=(r.h-6)/rows;
+  for(j=0;j<rows;j++)for(i=0;i*9+5<r.w-6;i++){
+    var bh=rh-5-((i+j)%3)*2;
+    c.fillStyle=cols[(i+j*2)%cols.length];c.fillRect(r.x+4+i*9,r.y+3+(j+1)*rh-bh-1,7,bh);
+    c.lineWidth=.8;c.strokeStyle=INK;c.strokeRect(r.x+4+i*9,r.y+3+(j+1)*rh-bh-1,7,bh);
+  }
+  c.fillStyle='rgba(255,255,255,.5)';c.fillRect(r.x+4,r.y+1.5,r.w-8,1.6);
 }
 function paintFood(c,o){
   c.save();c.translate(o.x,o.y);
@@ -1184,6 +1426,62 @@ function burgerBody(c,form){
     }
   }
 }
+/* Root Beer: a frosty glass mug with a foam head. Path A turns it into an oak keg, path B into an ice cream float. */
+function rootBody(c,form){
+  var tier=form?(form-1)%2+1:0,path=form?(form<3?0:1):-1,keg=path===0&&tier===2,i,FOAM='#fff1d0';
+  if(keg){
+    c.save();c.translate(13,-11);
+    rr(c,0,-2,4.8,4,1.2);c.fillStyle='#aeb7c5';c.fill();outline(c,1.2);
+    rr(c,3.4,-4.6,3,9.2,1.3);c.fillStyle='#e5383b';c.fill();outline(c,1.2);
+    c.restore();
+    rr(c,-14,-27,28,27,7);c.fillStyle='#a8622d';c.fill();
+    c.save();rr(c,-14,-27,28,27,7);c.clip();
+    c.fillStyle='rgba(255,255,255,.22)';c.fillRect(-12,-27,3.5,27);
+    c.fillStyle='rgba(0,0,0,.2)';c.fillRect(7,-27,7,27);
+    c.strokeStyle='rgba(43,26,16,.5)';c.lineWidth=1;
+    for(i=-9;i<=9;i+=6){c.beginPath();c.moveTo(i,-27);c.lineTo(i,0);c.stroke();}
+    c.restore();
+    [-22,-5.5].forEach(function(y){rr(c,-14.6,y,29.2,4.4,1.6);c.fillStyle='#aeb7c5';c.fill();outline(c,1.2);c.fillStyle='rgba(255,255,255,.55)';c.fillRect(-12,y+.8,24,1);});
+    rr(c,-14,-27,28,27,7);outline(c,1.7);
+  }else{
+    c.beginPath();c.arc(11.5,-12.5,6.5,-Math.PI/2,Math.PI/2);c.lineCap='round';
+    c.lineWidth=5.6;c.strokeStyle=INK;c.stroke();c.lineWidth=2.8;c.strokeStyle='#cfe9f2';c.stroke();
+    rr(c,-11.5,-25,23,25,4.5);c.fillStyle='#b4692f';c.fill();
+    c.save();rr(c,-11.5,-25,23,25,4.5);c.clip();
+    c.fillStyle='rgba(255,255,255,.3)';c.fillRect(-9.8,-25,3,25);
+    c.fillStyle='rgba(0,0,0,.2)';c.fillRect(5.5,-25,6,25);
+    c.fillStyle='#d9eef6';c.fillRect(-12,-4.2,24,4.2);
+    c.strokeStyle=INK;c.lineWidth=1;c.beginPath();c.moveTo(-12,-4.2);c.lineTo(12,-4.2);c.stroke();
+    c.fillStyle='rgba(255,243,214,.75)';
+    [[-7,-8,1.1],[3.5,-7,.9],[8.4,-9.5,.8],[-8.2,-21.5,.8]].forEach(function(b){c.beginPath();c.arc(b[0],b[1],b[2],0,TAU);c.fill();});
+    c.restore();
+    rr(c,-11.5,-25,23,25,4.5);outline(c,1.7);
+    if(path===0&&tier===1){[-23.5,-7.5].forEach(function(y){rr(c,-12,y,24,2.8,1);c.fillStyle='#aeb7c5';c.fill();outline(c,1.1);});}
+  }
+  var fy=keg?-27:-25;
+  c.beginPath();c.ellipse(keg?-11:-9,fy+4.5,2.1,4.2,0,0,TAU);c.fillStyle=FOAM;c.fill();outline(c,1.1);
+  var blobs=keg?[[-10,fy,5],[-3,fy-3,6.2],[5,fy-2.5,5.6],[11,fy+.5,4]]:[[-8,fy,4.6],[-2,fy-3,5.6],[5,fy-2,5],[9.5,fy+.5,3.6]];
+  blobs.forEach(function(b){c.beginPath();c.arc(b[0],b[1],b[2],0,TAU);c.lineWidth=3.4;c.strokeStyle=INK;c.stroke();});
+  blobs.forEach(function(b){c.beginPath();c.arc(b[0],b[1],b[2],0,TAU);c.fillStyle=FOAM;c.fill();});
+  c.fillStyle='#fff';c.beginPath();c.arc(-3.6,fy-5,1.4,0,TAU);c.fill();
+  c.fillStyle='#e9c78f';c.beginPath();c.arc(6,fy-1.5,1,0,TAU);c.arc(-8.5,fy+.8,.8,0,TAU);c.fill();
+  if(path===1){
+    var sx=tier===2?8:5,ex=tier===2?13:10;
+    c.lineCap='round';c.beginPath();c.moveTo(sx,fy-1);c.lineTo(ex,-40);c.lineWidth=3.8;c.strokeStyle=INK;c.stroke();
+    c.lineWidth=1.9;c.strokeStyle='#e5383b';c.stroke();
+    if(tier===1){
+      c.beginPath();c.arc(-.5,-31,5.2,0,TAU);c.fillStyle='#ffeaa0';c.fill();outline(c,1.4);
+      c.fillStyle='rgba(255,255,255,.8)';c.beginPath();c.arc(-2.4,-33,1.4,0,TAU);c.fill();
+    }else{
+      c.beginPath();c.arc(5,-30,5,0,TAU);c.fillStyle='#ff9ec4';c.fill();outline(c,1.4);
+      c.beginPath();c.arc(-3.5,-31.5,5.8,0,TAU);c.fillStyle='#ffeaa0';c.fill();outline(c,1.4);
+      c.fillStyle='rgba(255,255,255,.8)';c.beginPath();c.arc(-5.6,-33.6,1.5,0,TAU);c.fill();
+      c.strokeStyle=INK;c.lineWidth=1.2;c.beginPath();c.moveTo(-3.5,-37.3);c.quadraticCurveTo(-2,-40.5,0,-41);c.stroke();
+      c.beginPath();c.arc(-3.5,-38.2,2.4,0,TAU);c.fillStyle='#e5383b';c.fill();outline(c,1.2);
+      c.fillStyle='#fff';c.beginPath();c.arc(-4.3,-39,.7,0,TAU);c.fill();
+    }
+  }
+}
 function canIcon(c,type,x,y){
   c.save();c.translate(x,y);c.lineWidth=1.3;c.strokeStyle=INK;c.lineCap='round';
   if(type==='cola'){c.fillStyle='#d62839';c.beginPath();c.arc(-4,-8,2.3,0,TAU);c.fill();c.stroke();c.beginPath();c.arc(1,-10.5,1.7,0,TAU);c.fill();c.stroke();c.beginPath();c.arc(4.5,-7.5,2.6,0,TAU);c.fill();c.stroke();}
@@ -1196,14 +1494,15 @@ function canIcon(c,type,x,y){
 }
 /* (gx,gy) is where the can stands. look is a unit vector for the eyes, sk is a 0..1 squish after firing. */
 function mini(c,x,y,k){rr(c,x-5,y-17,10,17,2.5);c.fillStyle=k.c;c.fill();outline(c,1.2);c.fillStyle='#d3d9e3';c.fillRect(x-4,y-17.5,8,2.2);}
-function drawCan(c,type,form,gx,gy,look,sk,alpha,aim){
+function drawCan(c,type,form,gx,gy,look,sk,alpha,aim,mul,fz){
+  if(fz)form=type==='cola'?2:4;
   var tier=form?(form-1)%2+1:0,path=form?(form<3?0:1):-1,big=tier===2,i;
-  var col=CANC[type],s=stageAt(type,form).sc,bottle=type==='cola'&&form===2;
+  var col=CANC[type],s=stageAt(type,form).sc*(mul||1),bottle=type==='cola'&&form===2;
   c.save();if(alpha!=null)c.globalAlpha=alpha;
   c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.ellipse(gx,gy+1,12*s,4*s,0,0,TAU);c.fill();
   c.translate(gx,gy);c.scale(s*(1+.08*sk),s*(1-.1*sk));
-  var dd2=type==='burger'&&form===2,ey=bottle?-25:dd2?-29.5:-19.5,my=bottle?-20:dd2?-25.5:-15.5;
-  if(type==='cola'&&path===1)for(i=0;i<(tier===1?1:4);i++)mini(c,(i%2?1:-1)*(11+(i>>1)*5),-(i>>1)*3,col);
+  var dd2=type==='burger'&&form===2,rt=type==='root',ey=bottle?-25:dd2?-29.5:rt?-17:-19.5,my=bottle?-20:dd2?-25.5:rt?-12:-15.5;
+  if(type==='cola'&&(path===1||fz))for(i=0;i<(fz?4:tier===1?1:4);i++)mini(c,(i%2?1:-1)*((fz?19:11)+(i>>1)*5),-(i>>1)*3,col);
   if(tier===2&&path===0&&!bottle){
     if(type==='orange'){rr(c,-3.5,-33,7,7,1.5);c.fillStyle='#8c97a8';c.fill();outline(c,1.2);rr(c,-2,-36,4,3.5,1);c.fillStyle='#c9d1dc';c.fill();outline(c,1);c.fillStyle='#ffb347';c.beginPath();c.arc(-7,-34,1.6,0,TAU);c.arc(7,-35,1.6,0,TAU);c.fill();}
     else if(type==='grape'){rr(c,-7,-35,14,10,2);c.fillStyle='#3b3b4f';c.fill();outline(c,1.3);c.beginPath();c.moveTo(0,-35);c.lineTo(3,-40);c.strokeStyle='#ffd23f';c.lineWidth=1.5;c.stroke();sparkle(c,3,-41,3,'#ffd23f');}
@@ -1211,6 +1510,7 @@ function drawCan(c,type,form,gx,gy,look,sk,alpha,aim){
     else if(type==='frosty'){[[-6,-26,-31],[0,-26,-37],[6,-26,-31]].forEach(function(p){c.beginPath();c.moveTo(p[0]-3,p[1]);c.lineTo(p[0],p[2]);c.lineTo(p[0]+3,p[1]);c.closePath();c.fillStyle='#d9f4ff';c.fill();outline(c,1.1);});}
     else if(type==='volt'){c.strokeStyle=INK;c.lineWidth=3.2;c.lineCap='round';c.beginPath();c.moveTo(0,-26);c.lineTo(0,-35);c.stroke();c.beginPath();c.arc(0,-37.5,3.6,0,TAU);c.fillStyle='#bde0fe';c.fill();outline(c,1.2);sparkle(c,-7,-37,2.6,'#fff');sparkle(c,7,-39,2.6,'#ffe066');}
   }
+  if(fz&&type==='frosty'){[[-6,-26,-31],[0,-26,-37],[6,-26,-31]].forEach(function(p){c.beginPath();c.moveTo(p[0]-3,p[1]);c.lineTo(p[0],p[2]);c.lineTo(p[0]+3,p[1]);c.closePath();c.fillStyle='#d9f4ff';c.fill();outline(c,1.1);});}
   if(path===1){
     if(type==='orange'){rr(c,-3,-32,6,6,1.5);c.fillStyle='#7bd34a';c.fill();outline(c,1.2);c.fillStyle='#9be64f';c.beginPath();c.arc(0,-35.5,big?3.6:2.2,0,TAU);c.fill();if(big){c.beginPath();c.arc(-7,-31,1.8,0,TAU);c.arc(7,-33,1.8,0,TAU);c.fill();}}
     else if(type==='grape'){
@@ -1221,10 +1521,11 @@ function drawCan(c,type,form,gx,gy,look,sk,alpha,aim){
       else{c.beginPath();c.moveTo(-6,-26);c.lineTo(6,-26);c.lineTo(4,-36);c.lineTo(-4,-36);c.closePath();c.fillStyle='#fff';c.fill();outline(c,1.2);c.fillStyle='#e5383b';c.fillRect(-5.2,-33,10.4,3.4);c.beginPath();c.arc(0,-38.5,3,0,TAU);c.fillStyle='#ffe066';c.fill();outline(c,1.1);}}
     else if(type==='frosty'){
       if(!big){c.save();c.translate(0,-31);c.rotate(.3);rr(c,-5,-5,10,10,2);c.fillStyle='#bfeeff';c.fill();outline(c,1.2);c.restore();}
-      else{c.lineCap='round';for(i=0;i<3;i++){var an=i*Math.PI/3,dx=Math.cos(an)*7.5,dy=Math.sin(an)*7.5;c.beginPath();c.moveTo(-dx,-33-dy);c.lineTo(dx,-33+dy);c.strokeStyle=INK;c.lineWidth=3.6;c.stroke();c.strokeStyle='#eafaff';c.lineWidth=1.8;c.stroke();}}}
+      else{c.lineCap='round';var sfy=fz?-48:-33;for(i=0;i<3;i++){var an=i*Math.PI/3,dx=Math.cos(an)*7.5,dy=Math.sin(an)*7.5;c.beginPath();c.moveTo(-dx,sfy-dy);c.lineTo(dx,sfy+dy);c.strokeStyle=INK;c.lineWidth=3.6;c.stroke();c.strokeStyle='#eafaff';c.lineWidth=1.8;c.stroke();}}}
     else if(type==='volt'){for(i=1;i<=(big?3:2);i++){c.beginPath();c.arc(0,-27,3+i*3.6,-2.4,-.74);c.lineWidth=2.6;c.strokeStyle=INK;c.stroke();c.lineWidth=1.3;c.strokeStyle='#ffe066';c.stroke();}}
   }
   if(type==='burger'){burgerBody(c,form);}
+  else if(type==='root'){rootBody(c,form);}
   else if(bottle){
     bottlePath(c);c.fillStyle='#3a1c12';c.fill();
     c.save();bottlePath(c);c.clip();
@@ -1263,16 +1564,18 @@ function drawCan(c,type,form,gx,gy,look,sk,alpha,aim){
   c.restore();
 }
 var iconCache={};
-function towerIcon(type,tier){
-  var k=type+tier;if(iconCache[k])return iconCache[k];
+function towerIcon(type,tier,fz){
+  var k=type+tier+(fz?'f':'');if(iconCache[k])return iconCache[k];
   var cv2=document.createElement('canvas');cv2.width=96;cv2.height=112;
   var g=cv2.getContext('2d');g.scale(2,2);
-  drawCan(g,type,tier,24,50,{x:0,y:1},0,1,-.5);
+  drawCan(g,type,tier,24,50,{x:0,y:1},0,1,-.5,fz?.8:1,fz);
   return iconCache[k]=cv2.toDataURL();
 }
 
 /* ---------- chip bags ---------- */
+var TRI=false;
 function bagPath(c,w,h){
+  if(TRI){var tw=w/2,th=h/2,rd=Math.min(w,h)*.2;c.beginPath();c.moveTo(0,-th);c.quadraticCurveTo(tw*.2,-th,tw*.42,-th*.4);c.lineTo(tw*.97,th-rd*.5);c.quadraticCurveTo(tw*1.12,th+rd*.2,tw*.88,th);c.lineTo(-tw*.88,th);c.quadraticCurveTo(-tw*1.12,th+rd*.2,-tw*.97,th-rd*.5);c.lineTo(-tw*.42,-th*.4);c.quadraticCurveTo(-tw*.2,-th,0,-th);c.closePath();return;}
   var n=5,t=h*.1,hw=w/2,hh=h/2,i;
   c.beginPath();c.moveTo(-hw,-hh);
   for(i=0;i<n;i++){c.lineTo(-hw+w*(i+.5)/n,-hh+t);c.lineTo(-hw+w*(i+1)/n,-hh);}
@@ -1281,7 +1584,7 @@ function bagPath(c,w,h){
   c.quadraticCurveTo(-hw-w*.12,0,-hw,-hh);c.closePath();
 }
 function drawBag(c,type,x,y,anim,flash,slowed,hp,max,nobar,armor,amax){
-  var d=BAGS[type],s=d.size,w=s*.9,h=s*1.12,k;
+  var d=BAGS[type],s=d.size,w=d.tri?s*1.05:s*.9,h=d.tri?s*1.02:s*1.12,k;TRI=!!d.tri;
   c.save();c.translate(x,y);
   c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(0,h/2+s*.2,w*.45,h*.1,0,0,TAU);c.fill();
   var sw=Math.sin(anim*2)*s*.13;
@@ -1292,19 +1595,22 @@ function drawBag(c,type,x,y,anim,flash,slowed,hp,max,nobar,armor,amax){
   c.save();bagPath(c,w,h);c.clip();
   c.fillStyle='rgba(255,255,255,.28)';c.fillRect(-w/2,-h/2,w*.22,h);
   c.fillStyle='rgba(0,0,0,.16)';c.fillRect(w*.2,-h/2,w*.35,h);
-  c.fillStyle='#fff3d6';c.beginPath();c.ellipse(0,h*.06,w*.36,h*.28,0,0,TAU);c.fill();
+  if(d.tri){c.fillStyle='rgba(184,134,31,.55)';[[-.2,.28,.06],[.22,.34,.05],[.05,-.02,.045],[-.32,.08,.04],[.3,.12,.04],[0,.4,.04]].forEach(function(q){c.beginPath();c.arc(q[0]*w,q[1]*h,Math.max(.8,q[2]*s),0,TAU);c.fill();});}
+  else{c.fillStyle='#fff3d6';c.beginPath();c.ellipse(0,h*.06,w*.36,h*.28,0,0,TAU);c.fill();}
   c.restore();
   bagPath(c,w,h);outline(c,Math.max(1.2,s*.07));
   if(armor>0){bagPath(c,w,h);c.lineWidth=Math.max(2.4,s*.13);c.strokeStyle='#c3cfdd';c.stroke();bagPath(c,w,h);outline(c,Math.max(1,s*.05));
     c.fillStyle='#e4ebf3';for(k=0;k<4;k++){c.beginPath();c.arc(-w*.3+k*w*.2,h*.38,Math.max(.9,s*.04),0,TAU);c.fill();}}
-  var ey=-h*.04,ex=w*.14,er=Math.max(1.4,s*.095);
+  var ey=d.tri?h*.17:-h*.04,ex=d.tri?w*.15:w*.14,er=Math.max(1.4,s*.095);
   for(k=0;k<2;k++){
     var sx=k?1:-1;
     c.beginPath();c.arc(sx*ex,ey,er,0,TAU);c.fillStyle='#fff';c.fill();c.lineWidth=.8;c.strokeStyle=INK;c.stroke();
     c.beginPath();c.arc(sx*ex+.3,ey+.4,er*.5,0,TAU);c.fillStyle=INK;c.fill();
     if(type==='spicy'||type==='bbq'||type==='kettle'||type==='mega'||type==='boss'){c.beginPath();c.moveTo(sx*ex-sx*er*1.3,ey-er*1.8+(sx>0?0:0));c.lineTo(sx*ex+sx*er*.8,ey-er*1.1);c.lineWidth=Math.max(1,s*.06);c.stroke();}
   }
-  if(d.flame){c.fillStyle='#ffd23f';c.beginPath();c.moveTo(0,h*.12);c.quadraticCurveTo(w*.14,h*.24,0,h*.32);c.quadraticCurveTo(-w*.14,h*.24,0,h*.12);c.fill();c.strokeStyle='#e5383b';c.lineWidth=.8;c.stroke();}
+  if(d.tri){c.strokeStyle=INK;c.lineWidth=Math.max(.8,s*.06);c.lineCap='round';c.beginPath();c.arc(0,h*.27,w*.1,.15*Math.PI,.85*Math.PI);c.stroke();
+    var cx2=0,cy2=-h*.12,cr=Math.max(2.2,s*.17);c.fillStyle='#2fbf71';c.beginPath();c.moveTo(cx2-cr*.38,cy2-cr);c.lineTo(cx2+cr*.38,cy2-cr);c.lineTo(cx2+cr*.38,cy2-cr*.38);c.lineTo(cx2+cr,cy2-cr*.38);c.lineTo(cx2+cr,cy2+cr*.38);c.lineTo(cx2+cr*.38,cy2+cr*.38);c.lineTo(cx2+cr*.38,cy2+cr);c.lineTo(cx2-cr*.38,cy2+cr);c.lineTo(cx2-cr*.38,cy2+cr*.38);c.lineTo(cx2-cr,cy2+cr*.38);c.lineTo(cx2-cr,cy2-cr*.38);c.lineTo(cx2-cr*.38,cy2-cr*.38);c.closePath();c.fill();c.lineWidth=Math.max(.7,s*.05);c.lineJoin='round';c.stroke();}
+  else if(d.flame){c.fillStyle='#ffd23f';c.beginPath();c.moveTo(0,h*.12);c.quadraticCurveTo(w*.14,h*.24,0,h*.32);c.quadraticCurveTo(-w*.14,h*.24,0,h*.12);c.fill();c.strokeStyle='#e5383b';c.lineWidth=.8;c.stroke();}
   else{c.fillStyle='#ffcf56';c.beginPath();c.ellipse(0,h*.22,w*.13,h*.06,-.4,0,TAU);c.fill();c.lineWidth=.7;c.strokeStyle='#b8860b';c.stroke();}
   if(d.hat){c.beginPath();c.moveTo(-w*.22,-h/2+2);c.lineTo(w*.22,-h/2+2);c.lineTo(0,-h/2-s*.55);c.closePath();c.fillStyle='#ffd23f';c.fill();outline(c,1.3);c.beginPath();c.arc(0,-h/2-s*.55,2.6,0,TAU);c.fillStyle='#ff5ea8';c.fill();outline(c,1);}
   if(d.crown){var cy=-h/2+3;c.beginPath();c.moveTo(-w*.28,cy);c.lineTo(-w*.28,cy-s*.3);c.lineTo(-w*.14,cy-s*.16);c.lineTo(0,cy-s*.36);c.lineTo(w*.14,cy-s*.16);c.lineTo(w*.28,cy-s*.3);c.lineTo(w*.28,cy);c.closePath();c.fillStyle='#ffd23f';c.fill();outline(c,1.6);
@@ -1315,7 +1621,7 @@ function drawBag(c,type,x,y,anim,flash,slowed,hp,max,nobar,armor,amax){
   if(S&8){c.beginPath();c.arc(0,0,s*.72,0,TAU);c.setLineDash([3,3]);c.strokeStyle='#ffe066';c.lineWidth=1.6;c.stroke();c.setLineDash([]);}
   if(S&16){bagPath(c,w,h);c.fillStyle='rgba(120,70,20,.3)';c.fill();for(k=0;k<3;k++){var sa=G.time*5+k*2.09;sparkle(c,Math.cos(sa)*s*.45,-h/2-3+Math.sin(sa)*2.5,2.2,'#ffe066');}}
   if(flash>0){bagPath(c,w,h);c.fillStyle='rgba(255,255,255,'+Math.min(.8,flash*10)+')';c.fill();}
-  c.restore();
+  c.restore();TRI=false;
   if(!nobar&&(hp<max||s>=19)){
     var bw=Math.max(14,w),by=y-h/2-(d.hat?s*.55+5:d.crown?s*.4+5:5);
     c.fillStyle='rgba(0,0,0,.55)';c.fillRect(x-bw/2-1,by-1,bw+2,4.5);
@@ -1341,23 +1647,56 @@ function resize(){
   cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);
   scale=Math.min(cw/W,ch/H);offX=(cw-W*scale)/2;offY=(ch-H*scale)/2;
   bgCanvas=document.createElement('canvas');
-  bgCanvas.width=Math.round(W*scale*dpr);bgCanvas.height=Math.round(H*scale*dpr);
-  var b=bgCanvas.getContext('2d');b.scale(scale*dpr,scale*dpr);paintBg(b);
+  bgCanvas.width=Math.round(W*scale*dpr*2);bgCanvas.height=Math.round(H*scale*dpr*2);
+  var b=bgCanvas.getContext('2d');b.scale(scale*dpr*2,scale*dpr*2);paintBg(b,!!DIFF.nightmare);clampView();
 }
+function repaintBg(){if(!bgCanvas)return;var b=bgCanvas.getContext('2d');b.setTransform(1,0,0,1,0,0);b.clearRect(0,0,bgCanvas.width,bgCanvas.height);b.scale(scale*dpr*2,scale*dpr*2);paintBg(b,!!DIFF.nightmare);}
+function stagePt(cx,cy){var r=cv.getBoundingClientRect();return {x:(cx-r.left-offX)/scale,y:(cy-r.top-offY)/scale};}
 function toLogical(e){
-  var r=cv.getBoundingClientRect();
-  return {x:(e.clientX-r.left-offX)/scale,y:(e.clientY-r.top-offY)/scale};
+  var p=stagePt(e.clientX,e.clientY);
+  return {x:(p.x-view.x)/view.z,y:(p.y-view.y)/view.z};
+}
+function clampView(){view.x=Math.min(0,Math.max(W-W*view.z,view.x));view.y=Math.min(0,Math.max(H-H*view.z,view.y));var zb=$('btnZoom');if(zb)zb.classList.toggle('zoomed',view.z>1.02);}
+function zoomTo(nz,sx,sy){
+  nz=Math.max(1,Math.min(3,nz));
+  var lx=(sx-view.x)/view.z,ly=(sy-view.y)/view.z;
+  view.z=nz;view.x=sx-lx*nz;view.y=sy-ly*nz;clampView();
+}
+var pts={},pinch=null,pan=null;
+function startPinch(){
+  var k=Object.keys(pts),a=pts[k[0]],b=pts[k[1]],m=stagePt((a.x+b.x)/2,(a.y+b.y)/2);
+  pan=null;
+  pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:view.z,lx:(m.x-view.x)/view.z,ly:(m.y-view.y)/view.z};
+}
+function doPinch(){
+  var k=Object.keys(pts);if(k.length<2)return;
+  var a=pts[k[0]],b=pts[k[1]],m=stagePt((a.x+b.x)/2,(a.y+b.y)/2),nz=Math.max(1,Math.min(3,pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d));
+  view.z=nz;view.x=m.x-pinch.lx*nz;view.y=m.y-pinch.ly*nz;clampView();
 }
 function ringPath(c,x,y,r){c.beginPath();c.arc(x,y,r,0,TAU);}
 
+var buffImgs={};
+function drawBuffIcons(c,t){
+  var n=t.bf?Math.min(4,t.bf.length):0;if(!n)return;
+  var s=stageAt(t.type,formOf(t)).sc*(t.fst?1.15:1),top=Math.max(18,t.y+6-45*s)+Math.sin(G.time*3+t.id)*1;
+  for(var k=0;k<n;k++){
+    var src=t.bf[k],url=towerIcon(src.type,formOf(src)),im=buffImgs[url];
+    if(!im){im=buffImgs[url]=new Image();im.src=url;}
+    var x=t.x+(k-(n-1)/2)*16;
+    rr(c,x-8,top-17,16,17,5);c.fillStyle='#fff3d6';c.fill();outline(c,1.2);
+    c.beginPath();c.moveTo(x-3,top);c.lineTo(x,top+4);c.lineTo(x+3,top);c.fillStyle='#fff3d6';c.fill();
+    if(im.complete&&im.naturalWidth)try{c.drawImage(im,x-6.5,top-16,13,15);}catch(e){}
+  }
+}
 function render(){
   var c=ctx,i,t;
   c.setTransform(1,0,0,1,0,0);
   c.fillStyle='#0f1626';c.fillRect(0,0,cv.width,cv.height);
-  if(bgCanvas)c.drawImage(bgCanvas,Math.round(offX*dpr),Math.round(offY*dpr));
   c.setTransform(scale*dpr,0,0,scale*dpr,offX*dpr,offY*dpr);
   c.save();c.beginPath();c.rect(0,0,W,H);c.clip();
   if(G.shake>0)c.translate((Math.random()-.5)*G.shake*7,(Math.random()-.5)*G.shake*7);
+  c.save();c.translate(view.x,view.y);c.scale(view.z,view.z);
+  if(bgCanvas)c.drawImage(bgCanvas,0,0,W,H);
 
   // range rings
   if(ui.sel){
@@ -1368,9 +1707,9 @@ function render(){
   }
   for(i=0;i<G.puddles.length;i++){
     var pd=G.puddles[i];c.globalAlpha=Math.min(1,pd.life*1.5)*.9;
-    c.beginPath();c.ellipse(pd.x,pd.y+1,pd.r,pd.r*.7,0,0,TAU);c.fillStyle='#6b3a1e';c.fill();c.lineWidth=1.5;c.strokeStyle=INK;c.stroke();
+    c.beginPath();c.ellipse(pd.x,pd.y+1,pd.r,pd.r*.7,0,0,TAU);c.fillStyle=pd.foam?'#fff1d0':'#6b3a1e';c.fill();c.lineWidth=1.5;c.strokeStyle=INK;c.stroke();
     c.fillStyle='rgba(255,255,255,.45)';c.beginPath();c.ellipse(pd.x-pd.r*.3,pd.y-pd.r*.15,pd.r*.35,pd.r*.14,-.3,0,TAU);c.fill();
-    for(var z2=0;z2<3;z2++){var za2=G.time*3+z2*2.1+pd.x;c.beginPath();c.arc(pd.x+Math.cos(za2)*pd.r*.5,pd.y+Math.sin(za2)*pd.r*.3,1.6,0,TAU);c.fillStyle='rgba(255,243,214,.8)';c.fill();}
+    for(var z2=0;z2<3;z2++){var za2=G.time*3+z2*2.1+pd.x;c.beginPath();c.arc(pd.x+Math.cos(za2)*pd.r*.5,pd.y+Math.sin(za2)*pd.r*.3,1.6,0,TAU);c.fillStyle=pd.foam?'#c98a4f':'rgba(255,243,214,.8)';c.fill();}
     c.globalAlpha=1;
   }
   var topD=0;for(i=0;i<G.towers.length;i++)topD=Math.max(topD,G.towers[i].dealt);
@@ -1379,8 +1718,11 @@ function render(){
     t=G.towers[i];
     var bob=Math.sin(G.time*2.2+t.id)*.7,look=t.cd>0.05||G.running?{x:t.lx,y:t.ly}:{x:0,y:1};
     if(t.rsh){c.beginPath();c.ellipse(t.x,t.y+8,15,5.5,0,0,TAU);c.strokeStyle='rgba(255,140,26,'+(.55+.4*Math.sin(G.time*10))+')';c.lineWidth=2.5;c.stroke();}
-    drawCan(c,t.type,formOf(t),t.x,t.y+6+bob*.3,look,t.sk,1,t.aim);
+    if(t.fst){c.beginPath();c.ellipse(t.x,t.y+8,19,7,0,0,TAU);c.strokeStyle='rgba(255,210,63,'+(.6+.35*Math.sin(G.time*6))+')';c.lineWidth=3;c.stroke();}
+    drawCan(c,t.type,formOf(t),t.x,t.y+6+bob*.3,look,t.sk,1,t.aim,t.fst?1.15:1,!!t.fst);
+    if(t.fst){var sa=G.time*2+t.id;sparkle(c,t.x+Math.cos(sa)*16,t.y-18+Math.sin(sa*1.3)*6,3.2,'#ffd23f');sparkle(c,t.x+Math.cos(sa+3.1)*14,t.y-30+Math.sin(sa*1.1)*5,2.6,'#fff');}
     for(var k=0;k<t.tier;k++){c.beginPath();c.arc(t.x+(k-(t.tier-1)/2)*7,t.y+14,2.4,0,TAU);c.fillStyle=t.path===1?'#7fdcff':'#ffd23f';c.fill();c.lineWidth=1;c.strokeStyle=INK;c.stroke();}
+    drawBuffIcons(c,t);
     if(t.dealt>=1){var top=t.dealt>=topD&&G.towers.length>1,dl=(top?'\u2605 ':'')+(t.dealt>=1000?(t.dealt/1000).toFixed(t.dealt>=10000?0:1)+'k':String(Math.round(t.dealt)));c.font='400 10px "Lilita One",sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle=INK;c.strokeText(dl,t.x,t.y+25);c.fillStyle=top?'#ffd23f':'#fff3d6';c.fillText(dl,t.x,t.y+25);}
   }
   if(owned.secondwind&&!G.windUsed&&!G.sandbox){if(!render.wi){render.wi=new Image();render.wi.src=windIcon();}try{c.drawImage(render.wi,3,3+Math.sin(G.time*2.4)*1.5,18,21);}catch(e){}}
@@ -1396,8 +1738,9 @@ function render(){
     var p=G.projs[i];
     if(p.k==='shot'){
       c.beginPath();c.arc(p.x,p.y,p.r,0,TAU);
-      c.fillStyle=p.big?'#f3d9a4':p.type==='orange'?'#ffc266':'#fff';c.fill();
-      c.lineWidth=1.3;c.strokeStyle=p.big?'#8a5a2b':CANC[p.type].d;c.stroke();
+      c.fillStyle=p.type==='root'?'#fff1d0':p.big?'#f3d9a4':p.type==='orange'?'#ffc266':'#fff';c.fill();
+      c.lineWidth=1.3;c.strokeStyle=p.type==='root'?'#6b3a1e':p.big?'#8a5a2b':CANC[p.type].d;c.stroke();
+      if(p.type==='root'){c.beginPath();c.arc(p.x+p.r*.45,p.y+p.r*.35,p.r*.26,0,TAU);c.fillStyle='#e9c78f';c.fill();}
       c.beginPath();c.arc(p.x-p.r*.3,p.y-p.r*.3,p.r*.3,0,TAU);c.fillStyle='rgba(255,255,255,.9)';c.fill();
     }else{
       var u=Math.min(1,p.t/p.dur),h=Math.sin(u*Math.PI)*46;
@@ -1432,17 +1775,18 @@ function render(){
     var x=G.texts[i];c.globalAlpha=Math.min(1,x.life*1.8);
     c.lineWidth=3.5;c.strokeStyle=INK;c.strokeText(x.s,x.x,x.y);c.fillStyle=x.col;c.fillText(x.s,x.x,x.y);
   }
-  c.globalAlpha=1;
+  c.globalAlpha=1;c.restore();
   var bb=null;for(i=0;i<G.bags.length;i++)if(BAGS[G.bags[i].type].boss)bb=G.bags[i];
   if(bb){c.fillStyle='rgba(0,0,0,.6)';c.fillRect(70,450,220,12);c.fillStyle='#ffd23f';c.fillRect(72,452,216*Math.max(0,bb.hp/bb.max),8);
     c.font='400 11px "Lilita One",sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle=INK;c.strokeText('COLOSSAL CRUNCH',180,446);c.fillStyle='#fff3d6';c.fillText('COLOSSAL CRUNCH',180,446);}
-  // placement ghost
+  c.save();c.translate(view.x,view.y);c.scale(view.z,view.z);
   if(ui.placing&&ui.ghost){
     var g=ui.ghost,gs=TOWER_DEFS[ui.placing].base;
     ringPath(c,g.x,g.y,gs.range);c.fillStyle=g.ok?'rgba(61,220,151,.22)':'rgba(229,56,59,.22)';c.fill();
     c.lineWidth=2;c.strokeStyle=g.ok?'#1f9d68':'#c0282b';c.stroke();
     drawCan(c,ui.placing,0,g.x,g.y+6,{x:0,y:1},0,g.ok?.85:.45,-.5);
   }
+  c.restore();
   if(G.paused&&!ui.modal){
     c.fillStyle='rgba(10,15,28,.55)';c.fillRect(0,0,W,H);
     c.font='400 34px "Lilita One","Trebuchet MS",sans-serif';c.lineWidth=5;c.strokeStyle=INK;c.strokeText('PAUSED',W/2,H/2);c.fillStyle='#fff3d6';c.fillText('PAUSED',W/2,H/2);
@@ -1466,19 +1810,19 @@ function buildShop(){
     var d=TOWER_DEFS[k];
     h+='<button class="tw" data-act="shop:'+k+'" id="tw-'+k+'" aria-label="'+d.name+' $'+d.cost+'"><img alt="" src="'+towerIcon(k,0)+'"><span class="nm">'+d.short+'</span><span class="pr">$'+d.cost+'</span></button>';
   });
-  $('shop').innerHTML=h;
+  $('shop').innerHTML=h;$('shop').style.gridTemplateColumns='repeat('+TOWER_ORDER.length+',1fr)';
 }
 function statChips(st){
-  var a=[],k=st.kind;
+  var a=[],k=st.kind,pk=has('pickles')?1.25:1,rg=Math.round(st.range*((has('lhreach')&&st.mark&&st.mark[2]<0)?1.3:1));
   if(k==='aura'){
-    a.push(['Range',st.range],['Damage','+'+Math.round(st.bd*100)+'%'],['Speed','+'+Math.round(st.bs*100)+'%']);
-    if(st.br)a.push(['Can range','+'+Math.round(st.br*100)+'%']);
+    a.push(['Range',rg],['Damage','+'+Math.round(st.bd*pk*100)+'%'],['Speed','+'+Math.round(st.bs*pk*100)+'%']);
+    if(st.br)a.push(['Can range','+'+Math.round(st.br*pk*100)+'%']);
     if(st.sauce)a.push(['Ketchup',Math.round((1-st.sauce[0])*100)+'% slow']);
     if(st.salt)a.push(['Salt','+'+Math.round((st.salt[0]-1)*100)+'% dmg taken']);
     if(st.spill)a.push(['Stun',st.spill[1]+'s'],['Rush','+'+Math.round(st.rush[2]*100)+'% spd']);
   }
-  else if(k==='pulse')a.push(['Slows',Math.round((1-st.slow)*100)+'%'],['Pulse',fmt(1/st.pulse)+'/s'],['Range',st.range]);
-  else a.push([k==='bomb'?'Splash':'Damage',fmt(st.dmg)],['Speed',fmt(st.rate)+'/s'],k==='bomb'?['Radius',st.radius]:['Range',st.range]);
+  else if(k==='pulse')a.push(['Slows',Math.round((1-st.slow)*100)+'%'],['Pulse',fmt(1/st.pulse)+'/s'],['Range',rg]);
+  else a.push([k==='bomb'?'Splash':'Damage',fmt(st.dmg)],['Speed',fmt(st.rate)+'/s'],k==='bomb'?['Radius',st.radius]:['Range',rg]);
   if(st.pierce>1)a.push(['Pierce',st.pierce]);
   if(st.count>1)a.push(['Shots',st.count]);
   if(st.chain)a.push(['Jumps',st.chain]);
@@ -1486,10 +1830,13 @@ function statChips(st){
   if(st.acid)a.push(['Burn',st.acid[0]+'/s']);
   if(st.mark)a.push(['Marks','+'+Math.round((st.mark[0]-1)*100)+'%']);
   if(st.freeze)a.push(['Freeze',st.freeze+'s']);
+  if(st.knock)a.push(['Knockback',st.knock]);
+  if(st.puddle)a.push(['Puddle','-'+Math.round((1-st.puddle[2])*100)+'% spd']);
+  if(st.puddle&&st.puddle[1])a.push(['Stun',st.puddle[1]+'s']);
   if(st.buff)a.push(['Boost','+'+Math.round((st.buff[0]-1)*100)+'%']);
   if(k==='pulse'&&st.dmg)a.push(['Damage',st.dmg]);
   if(k==='pulse'&&owned.deepfreeze)a.push(['Deep Freeze','+25%']);
-  if(k==='bomb'&&st.slow)a.push(['Slows',Math.round((1-st.slow)*100)+'%']);
+  if(k==='bomb'&&st.slow&&!DIFF.noSupport)a.push(['Slows',Math.round((1-st.slow)*100)+'%']);
   return a.map(function(x){return '<span class="chip">'+x[0]+' '+x[1]+'</span>';}).join('');
 }
 function previewChips(r){
@@ -1500,7 +1847,7 @@ function previewChips(r){
 function bossRound(r){return roundGroups(r).some(function(g){return g[0]==='boss';});}
 function bagsLeft(){return G.bags.length+G.pending.length+Math.max(0,G.queue.length-G.qi);}
 var INF='\u221E';
-var SPAWN_ORDER=['mini','classic','spicy','ranch','bbq','kettle','family','mega','boss'];
+var SPAWN_ORDER=['mini','classic','spicy','ranch','tortilla','bbq','kettle','family','mega','boss'];
 function roundRow(){
   var g=SPAWN_ORDER.map(function(t){return '<button data-act="spawn:'+t+'" aria-label="Spawn '+BAGS[t].name+'"><img alt="" src="'+bagIcon(t)+'"><span>'+BAGS[t].name+'</span></button>';}).join('');
   return '<div class="sbscroll">'+roundRow0()+'<div class="sblab">Spawn a bag</div><div class="sbgrid">'+g+'</div></div>';
@@ -1514,28 +1861,30 @@ function renderInfo(){
   var el=$('info'),h='',oldS=el.querySelector('.sbscroll'),keepS=oldS?oldS.scrollTop:0;
   if(ui.placing){
     var d=TOWER_DEFS[ui.placing],g=ui.ghost;
-    h='<div class="top"><img alt="" src="'+towerIcon(ui.placing,0)+'"><div class="meta"><div class="ttl">'+d.name+'  $'+d.cost+'</div><div class="ds">'+d.blurb+'</div>'+
+    h='<div class="top"><img alt="" src="'+towerIcon(ui.placing,0)+'"><div class="meta"><div class="ttl">'+d.name+'  $'+d.cost+'</div><div class="ds">'+d.blurb+(MAP.BLOCK&&SEE[d.base.kind]?' <i>Shelves block its view.</i>':'')+'</div>'+
       '<div class="ds"><b>'+(g?(g.ok?'Ready to place here.':g.why+'.'):'Tap the table to choose a spot.')+'</b></div></div></div>'+
       '<div class="acts"><button class="no" data-act="cancel">Cancel</button><button class="up" data-act="place"'+(g&&g.ok?'':' disabled')+'>Place can</button></div>';
   }else if(ui.sel){
     var t=ui.sel,st=stOf(t),os=upOpts(t);
-    h='<div class="top"><img alt="" src="'+towerIcon(t.type,formOf(t))+'"><div class="meta"><div class="ttl">'+st.name+'</div><div class="chips">'+statChips(st)+'</div></div>'+
+    h='<div class="top"><img alt="" src="'+towerIcon(t.type,formOf(t),!!t.fst)+'"><div class="meta"><div class="ttl">'+st.name+'</div><div class="chips">'+statChips(st)+'</div></div>'+
       '<div class="side"><button data-act="sell">Sell $'+Math.floor(t.spent*.7)+'</button>'+(st.kind==='pulse'||st.kind==='aura'?'':'<button data-act="target">Aim: '+TL[t.mode]+'</button>')+'</div></div>';
-    if(os.length===2)h+='<div class="paths">'+os.map(function(o,i){return '<button class="'+(i?'b':'a')+'" data-act="upgrade:'+i+'"'+(G.money>=o.st.cost?'':' disabled')+'><b>'+o.st.name+' $'+o.st.cost+'</b><small>'+o.st.desc+'</small></button>';}).join('')+'</div>';
-    else if(os.length)h+='<div class="ds">Next: <b>'+os[0].st.name+'</b>. '+os[0].st.desc+'</div><div class="acts"><button class="up" data-act="upgrade:0"'+(G.money>=os[0].st.cost?'':' disabled')+'>Upgrade $'+os[0].st.cost+'<small>'+os[0].st.name+'</small></button></div>';
+    if(os.length===2)h+='<div class="paths">'+os.map(function(o,i){return '<button class="'+(i?'b':'a')+'" data-act="upgrade:'+i+'"'+(G.money>=o.st.cost?'':' disabled')+'><b>'+o.st.name+' $'+o.st.cost+'</b><small>'+descOf(o.st)+'</small></button>';}).join('')+'</div>';
+    else if(os.length)h+='<div class="ds">Next: <b>'+os[0].st.name+'</b>. '+descOf(os[0].st)+'</div><div class="acts"><button class="up" data-act="upgrade:0"'+(G.money>=os[0].st.cost?'':' disabled')+'>Upgrade $'+os[0].st.cost+'<small>'+os[0].st.name+'</small></button></div>';
+    else if(t.fst)h+='<div class="ds">Fusion form! A mix of both maxed upgrades. '+t.fst.desc+'</div><div class="acts"><button class="up" disabled>'+t.fst.name+'</button></div>';
+    else if(has('fusion')&&FUSIONS[t.type]){var twn=fuseTwin(t),full=fusedCount(t.type)>=FUSE_MAX;h+='<div class="ds">Fully upgraded. Fuse it with another maxed '+TOWER_DEFS[t.type].short+' to make the '+FUSIONS[t.type].name+'. Limit '+FUSE_MAX+' at once.</div><div class="acts"><button class="up" data-act="fuse"'+(twn&&!full?'':' disabled')+'>Fuse<small>'+(full?'limit reached ('+FUSE_MAX+')':twn?'with your nearest maxed twin':'needs a maxed twin')+'</small></button></div>';}
     else h+='<div class="ds">Fully upgraded. This is its final form.</div><div class="acts"><button class="up" disabled>Maxed out</button></div>';
   }else if(G.running){
-    h='<div class="ttl">Round '+G.round+' is on</div><div class="hint"><b id="left">'+bagsLeft()+'</b> bags still marching.'+(G.sandbox?'':' Tap a can to upgrade or sell it.')+'</div>'+(G.sandbox?roundRow():'');
+    h='<div class="ttl">Round '+(DIFF.rush&&G.launched?G.launched:G.round)+' is on</div><div class="hint"><b id="left">'+bagsLeft()+'</b> bags still marching.'+(G.sandbox?'':' Tap a can to upgrade or sell it.')+'</div>'+(G.sandbox?roundRow():'');
   }else{
     h='<div class="ttl">Round '+G.round+' incoming'+(G.sandbox?'<span class="sbtag">SANDBOX</span>':'')+'</div><div class="chips">'+previewChips(G.round)+'</div>'+(G.sandbox?roundRow():'')+
-      (G.sandbox?'':'<div class="hint">'+(bossRound(G.round)?'BOSS ROUND! The Colossal Crunch is huge, drops snack bags as it walks, and shrugs off half of every slow.':'Pick a soda below, then tap the table to place it. Bags get tougher and faster each round.')+'</div>');
+      (G.sandbox?'':'<div class="hint">'+(bossRound(G.round)?'BOSS ROUND! The Colossal Crunch is huge, drops snack bags as it walks, and shrugs off half of every slow.':DIFF.rush?'RUSH! Rounds launch on their own and pile onto each other. 3x is locked on and Auto starts with round 1. Place cans fast.':'Pick a soda below, then tap the table to place it. Bags get tougher and faster each round.')+'</div>');
   }
   el.innerHTML=h;
   var newS=el.querySelector('.sbscroll');if(newS)newS.scrollTop=keepS;
 }
 function refreshUI(){
   var sig=[ui.modal,G.round,G.running,G.over,ui.placing,ui.ghost&&ui.ghost.ok,ui.ghost&&ui.ghost.why,ui.sel&&ui.sel.id,ui.sel&&ui.sel.tier+':'+ui.sel.path,ui.sel&&ui.sel.mode,
-           ui.sel&&Math.floor(ui.sel.spent*.7),G.paused,G.speed,G.auto,soundOn,G.won,G.towers.length,G.sandbox].join('|');
+           ui.sel&&Math.floor(ui.sel.spent*.7),ui.sel&&(ui.sel.fst?'S':'')+(ui.sel.tier===2&&!!fuseTwin(ui.sel))+':'+fusedCount(ui.sel.type),G.paused,G.speed,G.auto,soundOn,G.won,G.towers.length,G.sandbox].join('|');
   var aff='';TOWER_ORDER.forEach(function(k){aff+=G.money>=TOWER_DEFS[k].cost?1:0;});
   var os=ui.sel?upOpts(ui.sel):[];
   sig+='|'+aff+'|'+os.map(function(o){return G.money>=o.st.cost?1:0;}).join('');
@@ -1545,7 +1894,7 @@ function refreshUI(){
       var b=$('tw-'+k);b.classList.toggle('dis',G.money<TOWER_DEFS[k].cost);b.classList.toggle('on',ui.placing===k);b.setAttribute('aria-pressed',ui.placing===k?'true':'false');
     });
     var s=$('btnStart');s.textContent=G.running?'Running...':'Start round '+G.round;s.disabled=G.running||G.over;
-    $('btnAuto').classList.toggle('on',G.auto);$('btnAuto').setAttribute('aria-pressed',G.auto?'true':'false');
+    $('btnAuto').disabled=!!DIFF.rush&&!G.sandbox;$('btnSpeed').disabled=!!DIFF.rush&&!G.sandbox;$('btnAuto').classList.toggle('on',G.auto);$('btnAuto').setAttribute('aria-pressed',G.auto?'true':'false');
     $('btnSpeed').textContent=G.speed+'x';$('btnSpeed').classList.toggle('on',G.speed>1);
     $('btnPause').innerHTML=G.paused?ICON_PLAY:ICON_PAUSE;$('btnPause').classList.toggle('on',G.paused);$('btnPause').setAttribute('aria-label',G.paused?'Resume':'Pause');
     $('btnSound').innerHTML=soundOn?ICON_SND:ICON_MUTE;
@@ -1555,7 +1904,7 @@ function refreshUI(){
   var ms=G.sandbox?INF:String(Math.floor(G.money)),ls=G.sandbox?INF:String(G.lives);
   if(m.textContent!==ms)m.textContent=ms;
   if(l.textContent!==ls){if(!G.sandbox&&+l.textContent>G.lives){l.parentNode.classList.remove('flash');void l.parentNode.offsetWidth;l.parentNode.classList.add('flash');}l.textContent=ls;}
-  if(rd.textContent!==String(G.round))rd.textContent=G.round;
+  var rdn=DIFF.rush&&G.launched?G.launched:G.round;if(rd.textContent!==String(rdn))rd.textContent=rdn;
   var lf=$('left');if(lf&&G.running){var n=String(bagsLeft());if(lf.textContent!==n)lf.textContent=n;}
 }
 function showOverlay(kind){
@@ -1568,7 +1917,7 @@ function showOverlay(kind){
   }else{
     h='<h2>Party saved!</h2><p>'+(DIFF.boss?'The Colossal Crunch is popped and all ':'You survived all ')+WIN_ROUND+' rounds. Keep going in endless mode, or start fresh.</p><div class="row"><button class="big alt" data-act="again">New game</button><button class="big" data-act="keep">Keep going</button></div>';
   }
-  if(kind==='shop')h=shopHtml();else if(kind==='diff')h=diffHtml();else if(kind==='settings')h=settingsHtml();else h+=shopTail(kind);
+  if(kind==='shop')h=shopHtml();else if(kind==='map')h=mapHtml();else if(kind==='diff')h=diffHtml();else if(kind==='mode')h=modeHtml();else if(kind==='settings')h=settingsHtml();else h+=shopTail(kind);
   $('ovcard').innerHTML=h;$('overlay').classList.add('show');
 }
 function hideOverlay(){$('overlay').classList.remove('show');ui.modal=null;ui.sig='';}
@@ -1586,9 +1935,23 @@ function confirmPlace(){
 }
 function act(a){
   audioUnlock();
-  if(a==='play'||a==='again'||a==='sandbox'){ui.sbPick=a==='sandbox';ui.diffFrom=ui.modal||'title';ui.modal='diff';ui.shopAnim=true;showOverlay('diff');ui.shopAnim=false;return;}
-  if(a==='diffback'){ui.modal=ui.diffFrom||'title';showOverlay(ui.modal);return;}
-  if(a.indexOf('diff:')===0){if(ui.modal==='diff'){newGame(a.slice(5),ui.sbPick);ui.sbPick=false;hideOverlay();if(G.sandbox)toast('Sandbox: infinite lives and cash');}return;}
+  if(a==='play'||a==='again'||a==='sandbox'){ui.sbPick=a==='sandbox';ui.diffFrom=ui.modal||'title';ui.modal='map';ui.shopAnim=true;showOverlay('map');ui.shopAnim=false;return;}
+  if(a==='mapback'){ui.modal=ui.diffFrom||'title';showOverlay(ui.modal);return;}
+  if(a.indexOf('map:')===0){if(ui.modal==='map'){ui.mapPick=a.slice(4);ui.modal='diff';ui.shopAnim=true;showOverlay('diff');ui.shopAnim=false;}return;}
+  if(a==='diffback'){ui.modal='map';ui.shopAnim=true;showOverlay('map');ui.shopAnim=false;return;}
+  if(a.indexOf('diff:')===0){
+    if(ui.modal==='diff'){
+      var dpick=a.slice(5);
+      if((dpick==='easy'||dpick==='medium'||dpick==='hard')&&!ui.sbPick){ui.modeFor=dpick;ui.modal='mode';ui.shopAnim=true;showOverlay('mode');ui.shopAnim=false;return;}
+      newGame(dpick,ui.sbPick,ui.mapPick);ui.sbPick=false;hideOverlay();if(G.sandbox)toast('Sandbox: infinite lives and cash');
+    }
+    return;
+  }
+  if(a==='modeback'){ui.modal='diff';ui.shopAnim=true;showOverlay('diff');ui.shopAnim=false;return;}
+  if(a.indexOf('mode:')===0){
+    if(ui.modal==='mode'){newGame(a.slice(5),false,ui.mapPick);ui.sbPick=false;hideOverlay();if(DIFF.noSupport)toast('No Support: damage cans only');if(DIFF.nightmare)toast('Nightmare: one life. Good luck.');if(DIFF.rush)toast('Rush: 3x is locked on. Auto starts with round 1');}
+    return;
+  }
   if(a==='settings'){
     if(ui.modal==='settings'){closeSettings();return;}
     ui.setFrom=ui.modal;ui.confirm=null;ui.chipsView=false;ui.modal='settings';showOverlay('settings');$('btnGear').classList.add('on');ui.sig='';return;
@@ -1614,6 +1977,7 @@ function act(a){
   }
   if(a==='keep'){hideOverlay();return;}
   if(a==='shop'){ui.shopFrom=ui.modal||'title';ui.modal='shop';ui.bought=null;ui.shopAnim=true;showOverlay('shop');ui.shopAnim=false;return;}
+  if(a.indexOf('tab:')===0){if(ui.modal==='shop'){ui.shopTab=a.slice(4);showOverlay('shop');}return;}
   if(a==='shopback'){ui.modal=ui.shopFrom||'title';showOverlay(ui.modal);return;}
   if(a.indexOf('buy:')===0){if(ui.modal==='shop')buyPerk(a.slice(4));return;}
   if(ui.modal)return;
@@ -1622,14 +1986,16 @@ function act(a){
   else if(a==='place')confirmPlace();
   else if(a.indexOf('upgrade')===0){if(ui.sel&&!upgradeTower(ui.sel,+a.split(':')[1]||0))toast('Not enough money');}
   else if(a==='sell'){if(ui.sel)sellTower(ui.sel);}
+  else if(a==='fuse'){if(ui.sel)fuseTower(ui.sel);}
   else if(a==='target'){if(ui.sel)ui.sel.mode=TARGETS[(TARGETS.indexOf(ui.sel.mode)+1)%TARGETS.length];}
   else if(a==='start')startRound();
   else if(a.indexOf('spawn:')===0){var sk=a.slice(6);if(G.sandbox&&!G.over&&BAGS[sk])G.bags.push(makeBag(sk,0,G.round));}
   else if(a.indexOf('rnd:')===0)setRound(G.round+(+a.slice(4)||0));
-  else if(a==='auto')G.auto=!G.auto;
-  else if(a==='speed')G.speed=G.speed===1?2:G.speed===2?3:1;
+  else if(a==='auto'){if(DIFF.rush)toast(G.launched?'Rush: Auto is locked on':'Rush: Auto turns on once you start round 1');else G.auto=!G.auto;}
+  else if(a==='speed'){if(DIFF.rush)toast('Rush: 3x speed is locked on');else G.speed=G.speed===1?2:G.speed===2?3:1;}
   else if(a==='pause')G.paused=!G.paused;
   else if(a==='sound')soundOn=!soundOn;
+  else if(a==='zoom'){var zl=[1.5,2,3].filter(function(z){return z>view.z+.05;})[0]||1;zoomTo(zl,W/2,H/2);toast(zl>1?'Zoom '+zl+'x. Drag to move, pinch or scroll to adjust':'Zoom reset');}
   ui.sig='';
 }
 document.addEventListener('click',function(e){
@@ -1640,6 +2006,9 @@ function updateGhost(e){var p=toLogical(e);ui.ghost=snapSpot(p.x,p.y);}
 cv.addEventListener('pointerdown',function(e){
   audioUnlock();
   if(ui.modal)return;
+  pts[e.pointerId]={x:e.clientX,y:e.clientY};
+  if(Object.keys(pts).length>=2){startPinch();return;}
+  if(view.z>1&&!ui.placing)pan={id:e.pointerId,x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,moved:false};
   if(ui.placing){
     var was=ui.ghost;updateGhost(e);
     if(e.pointerType!=='mouse'&&was&&was.ok&&ui.ghost.ok&&Math.hypot(was.x-ui.ghost.x,was.y-ui.ghost.y)<14)confirmPlace();
@@ -1651,11 +2020,25 @@ cv.addEventListener('pointerdown',function(e){
   ui.sel=hit;
 });
 cv.addEventListener('pointermove',function(e){
+  if(pts[e.pointerId]){pts[e.pointerId].x=e.clientX;pts[e.pointerId].y=e.clientY;}
+  if(pinch){doPinch();return;}
+  if(pan&&pan.id===e.pointerId){
+    var ddx=e.clientX-pan.x,ddy=e.clientY-pan.y;
+    if(pan.moved||Math.hypot(ddx,ddy)>6){pan.moved=true;view.x=pan.vx+ddx/scale;view.y=pan.vy+ddy/scale;clampView();}
+    return;
+  }
   if(ui.modal||!ui.placing)return;
   if(e.pointerType==='mouse'||e.buttons)updateGhost(e);
 });
+function endPtr(e){delete pts[e.pointerId];if(Object.keys(pts).length<2)pinch=null;if(pan&&pan.id===e.pointerId)pan=null;}
+cv.addEventListener('pointercancel',endPtr);
+cv.addEventListener('wheel',function(e){
+  if(ui.modal)return;e.preventDefault();
+  var p=stagePt(e.clientX,e.clientY);zoomTo(view.z*(e.deltaY<0?1.15:1/1.15),p.x,p.y);
+},{passive:false});
 cv.addEventListener('pointerup',function(e){
-  if(ui.modal)return;
+  var wasPinch=!!pinch;endPtr(e);
+  if(ui.modal||wasPinch)return;
   if(ui.placing&&e.pointerType==='mouse'&&ui.ghost&&ui.ghost.ok)confirmPlace();
 });
 document.addEventListener('keydown',function(e){
@@ -1683,7 +2066,7 @@ function frame(ts){
   render();refreshUI();
   requestAnimationFrame(frame);
 }
-buildShop();
+buildShop();shopReady=true;
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe($('stage'));
 window.addEventListener('resize',resize);
 resize();showOverlay('title');
@@ -1691,7 +2074,7 @@ requestAnimationFrame(frame);
 
 if(window.__FIZZ_TEST)window.__fizz={get G(){return G;},ui:ui,newGame:newGame,step:step,startRound:startRound,placeTower:placeTower,upgradeTower:upgradeTower,sellTower:sellTower,
   spotCheck:spotCheck,TOWER_DEFS:TOWER_DEFS,TOWER_ORDER:TOWER_ORDER,BAGS:BAGS,PLEN:PLEN,posAt:posAt,pathDist:pathDist,roundGroups:roundGroups,buildQueue:buildQueue,render:render,refreshUI:refreshUI,hpMult:hpMult,W:W,H:H,
-  hideOverlay:hideOverlay,act:act,setBonus:function(f){roundBonus=f;}};
+  hideOverlay:hideOverlay,act:act,fusedCount:fusedCount,coinsSet:function(n){coins=n;},fuseTwin:fuseTwin,owned:owned,view:view,zoomTo:zoomTo,toLogical:toLogical,setMap:setMap,capsFor:capsFor,MAPS:MAPS,setBonus:function(f){roundBonus=f;}};
 })();
 </script>
 <script>
